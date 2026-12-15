@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sritterkh\OidcAuthentication\Tests\Unit\Configuration;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Sritterkh\OAuth\Exception\ConfigurationException;
+use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
+use Sritterkh\OidcAuthentication\Configuration\LoginContext;
+use Sritterkh\OidcAuthentication\Configuration\ProviderDefinition;
+use Sritterkh\OidcAuthentication\Configuration\ProviderType;
+use Sritterkh\OidcAuthentication\Configuration\ProvisioningMode;
+use Sritterkh\OidcAuthentication\Configuration\ProvisioningOptions;
+
+#[CoversClass(ProviderDefinition::class)]
+#[CoversClass(ProvisioningOptions::class)]
+#[CoversClass(GroupMappingRule::class)]
+final class ProviderDefinitionTest extends TestCase
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function config(): array
+    {
+        return [
+            'title' => 'Company login',
+            'contexts' => ['frontend', 'backend'],
+            'button_label' => 'Sign in with Company ID',
+            'issuer' => 'https://id.example.com/realms/main',
+            'client' => ['id' => 'typo3', 'authentication' => ['method' => 'auto', 'secret' => 'env://OIDC_SECRET']],
+            'scopes' => ['profile', 'email'],
+            'profiles' => ['oauth21'],
+            'redirect_uris' => ['https://ignored.example/cb'],
+            'provisioning' => [
+                'mode' => 'link',
+                'link_by_verified_email' => true,
+                'frontend' => ['storage_pid' => '12', 'groups' => [1, '2']],
+                'backend' => ['groups' => [3]],
+                'claim_mapping' => ['email' => 'email', 'company' => 'org'],
+                'group_mapping' => [['claim' => 'groups', 'value' => 'editors', 'backend_group' => 4, 'frontend_group' => 5]],
+                'group_sync' => 'sync',
+                'username_claim' => 'email',
+            ],
+            'backend' => ['required_acr' => ['phr']],
+        ];
+    }
+
+    #[Test]
+    public function itCombinesTypo3AndProtocolConfiguration(): void
+    {
+        $provider = ProviderDefinition::fromArray('company', self::config(), ProviderDefinition::SOURCE_YAML);
+
+        self::assertSame('company', $provider->identifier);
+        self::assertSame('Company login', $provider->title);
+        self::assertSame('Sign in with Company ID', $provider->buttonLabel);
+        self::assertTrue($provider->enabled);
+        self::assertTrue($provider->isReadOnly());
+        self::assertNull($provider->recordUid);
+        self::assertTrue($provider->supports(LoginContext::Backend));
+        self::assertSame(['phr'], $provider->backendRequiredAcr);
+        self::assertSame('https://id.example.com/realms/main', $provider->issuer());
+
+        $options = $provider->provisioning;
+        self::assertSame(ProvisioningMode::Link, $options->mode);
+        self::assertTrue($options->linkByVerifiedEmail);
+        self::assertSame(12, $options->frontendStoragePid);
+        self::assertSame([1, 2], $options->frontendGroups);
+        self::assertSame([3], $options->backendGroups);
+        self::assertSame(['email' => 'email', 'company' => 'org'], $options->claimMapping);
+        self::assertTrue($options->synchronizeGroups);
+        self::assertSame('email', $options->usernameClaim);
+        self::assertCount(2, $options->groupMapping);
+        self::assertTrue($options->groupMapping[0]->matches(['groups' => ['editors', 'x']]));
+        self::assertFalse($options->groupMapping[0]->matches(['groups' => 'admins']));
+        self::assertTrue($options->groupMapping[0]->matches(['groups' => 'editors']));
+
+        $rp = $provider->relyingPartyConfiguration('https://www.example.com/_oidcauthentication/company/callback');
+        self::assertSame(['https://www.example.com/_oidcauthentication/company/callback'], $rp->client->redirectUris);
+        self::assertSame('oidcauthentication-company', $rp->client->name);
+        self::assertSame(['baseline', 'oauth21'], $rp->client->policy->profiles);
+        self::assertSame([], $provider->relyingPartyConfiguration()->client->redirectUris, 'redirect URIs come from TYPO3 only');
+    }
+
+    #[Test]
+    public function minimalConfigurationsHaveSecureDefaults(): void
+    {
+        $provider = ProviderDefinition::fromArray('minimal', ['issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_RECORD, 7);
+
+        self::assertSame('minimal', $provider->title);
+        self::assertSame('minimal', $provider->buttonLabel);
+        self::assertSame([LoginContext::Frontend], $provider->contexts);
+        self::assertFalse($provider->isReadOnly());
+        self::assertSame(7, $provider->recordUid);
+        self::assertSame(ProvisioningMode::CreateAndLink, $provider->provisioning->mode);
+        self::assertSame(ProviderType::Generic, $provider->type);
+        self::assertFalse($provider->accountActions);
+        self::assertTrue(ProviderDefinition::fromArray('kc', ['type' => 'keycloak', 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_YAML)->accountActions);
+        self::assertFalse(ProviderDefinition::fromArray('kc', ['type' => 'bare_id', 'account_actions' => false, 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_YAML)->accountActions);
+        self::assertFalse($provider->provisioning->linkByVerifiedEmail);
+        self::assertFalse($provider->provisioning->synchronizeGroups);
+        self::assertSame('given_name', $provider->provisioning->claimMapping['first_name']);
+    }
+
+    #[Test]
+    public function disabledProvidersStayDisabled(): void
+    {
+        self::assertFalse(ProviderDefinition::fromArray('off', ['enabled' => false, 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_RECORD)->enabled);
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, mixed>, string}>
+     */
+    public static function invalidConfigurations(): iterable
+    {
+        $base = ['issuer' => 'https://id.example.com', 'client' => ['id' => 'c']];
+
+        yield 'identifier with upper case' => ['Company', $base, 'must consist of lower-case letters'];
+        yield 'identifier with slash' => ['a/b', $base, 'must consist of lower-case letters'];
+        yield 'unknown context' => ['p', ['contexts' => ['api']] + $base, 'invalid context'];
+        yield 'required acr not a list' => ['p', ['backend' => ['required_acr' => 'phr']] + $base, 'required_acr'];
+        yield 'provisioning not an object' => ['p', ['provisioning' => 'create'] + $base, '"provisioning" of the provider'];
+        yield 'unknown provisioning mode' => ['p', ['provisioning' => ['mode' => 'invite']] + $base, '"provisioning.mode"'];
+        yield 'protected field' => ['p', ['provisioning' => ['claim_mapping' => ['admin' => 'is_admin']]] + $base, 'cannot be set from claims'];
+        yield 'invalid field name' => ['p', ['provisioning' => ['claim_mapping' => ['first name' => 'given_name']]] + $base, 'cannot be set from claims'];
+        yield 'claim mapping not strings' => ['p', ['provisioning' => ['claim_mapping' => ['email' => 1]]] + $base, 'must map user fields'];
+        yield 'group rule incomplete' => ['p', ['provisioning' => ['group_mapping' => [['claim' => 'groups']]]] + $base, 'needs "claim" and "value"'];
+        yield 'group not positive' => ['p', ['provisioning' => ['group_mapping' => [['claim' => 'g', 'value' => 'v', 'backend_group' => 0]]]] + $base, 'positive integer'];
+        yield 'groups not a list' => ['p', ['provisioning' => ['frontend' => ['groups' => 'all']]] + $base, 'list of group IDs'];
+        yield 'frontend not an object' => ['p', ['provisioning' => ['frontend' => 'x']] + $base, '"provisioning.frontend" must be an object'];
+        yield 'storage pid negative' => ['p', ['provisioning' => ['frontend' => ['storage_pid' => -1]]] + $base, 'non-negative'];
+        yield 'unknown type' => ['p', ['type' => 'okta'] + $base, 'unknown type'];
+        yield 'account actions not boolean' => ['p', ['account_actions' => 'yes'] + $base, '"account_actions"'];
+        yield 'protocol invalid' => ['p', ['issuer' => 'https://id.example.com'], '"client" of the client'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[Test]
+    #[DataProvider('invalidConfigurations')]
+    public function invalidConfigurationsAreRejected(string $identifier, array $config, string $message): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage($message);
+
+        ProviderDefinition::fromArray($identifier, $config, ProviderDefinition::SOURCE_YAML);
+    }
+}

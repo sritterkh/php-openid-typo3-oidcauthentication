@@ -1,0 +1,14 @@
+{
+    "name": "sritterkh/typo3-oidcauthentication-test",
+    "description": "Test fixtures for sritterkh/typo3-oidcauthentication: replaces the HTTP client and clock with an in-process OpenID Provider.",
+    "type": "typo3-cms-extension",
+    "license": "MIT",
+    "require": {
+        "sritterkh/typo3-oidcauthentication": "*"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "oidcauthentication_test"
+        }
+    }
+}

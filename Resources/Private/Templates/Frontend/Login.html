@@ -1,0 +1,34 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<div class="oidcauthentication-login" id="c{data.uid}">
+    <f:if condition="{data.header}"><h2>{data.header}</h2></f:if>
+
+    <f:if condition="{error}">
+        <p class="oidcauthentication-login-error" role="alert">
+            <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.{error}" default="{f:translate(key: 'LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.default')}" />
+        </p>
+    </f:if>
+    <f:if condition="{actionStatus}">
+        <p class="oidcauthentication-action-status oidcauthentication-action-status-{actionStatus}" role="status">
+            <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:account.status.{actionStatus}" />
+        </p>
+    </f:if>
+
+    <f:if condition="{loggedIn}">
+        <f:then>
+            <ul class="oidcauthentication-account-actions">
+                <f:for each="{actions}" as="action">
+                    <li><a href="{action.url}" data-oidcauthentication-action="{action.name}"><f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:account.action.{action.label}" /></a></li>
+                </f:for>
+                <li><a href="{logoutUrl}" class="oidcauthentication-logout"><f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:account.logout" /></a></li>
+            </ul>
+        </f:then>
+        <f:else>
+            <ul class="oidcauthentication-login-providers">
+                <f:for each="{providers}" as="provider">
+                    <li><a href="{provider.url}" class="oidcauthentication-login-button oidcauthentication-login-button-{provider.type}" data-oidcauthentication-provider="{provider.identifier}">{provider.label}</a></li>
+                </f:for>
+            </ul>
+        </f:else>
+    </f:if>
+</div>
+</html>

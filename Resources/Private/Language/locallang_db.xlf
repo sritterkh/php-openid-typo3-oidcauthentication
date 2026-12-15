@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:oidcauthentication/Resources/Private/Language/locallang_db.xlf" product-name="oidcauthentication">
+        <body>
+            <trans-unit id="tx_oidcauthentication_provider">
+                <source>OpenID Connect provider</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.hidden">
+                <source>Enabled</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.identifier">
+                <source>Identifier</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.identifier.description">
+                <source>Unique, used in URLs: lower-case letters, digits, &quot;-&quot; and &quot;_&quot;.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.title">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.contexts">
+                <source>Use for</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.contexts.frontend">
+                <source>Frontend login</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.contexts.backend">
+                <source>Backend login</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.button_label">
+                <source>Button label</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.issuer">
+                <source>Issuer</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.issuer.description">
+                <source>The issuer identifier of the provider; its configuration is discovered automatically.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.discovery_mode">
+                <source>Discovery</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.discovery_mode.openid">
+                <source>OpenID Connect Discovery</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.discovery_mode.oauth">
+                <source>OAuth metadata (RFC 8414)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.discovery_mode.auto">
+                <source>Automatic</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.client_id">
+                <source>Client ID</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.authentication_method">
+                <source>Client authentication</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.authentication_method.description">
+                <source>&quot;Automatic&quot; chooses the strongest method the credentials and the provider support. Choose a fixed method if the client is registered for one specific method.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.authentication_method.auto">
+                <source>Automatic (recommended)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.authentication_method.none">
+                <source>None (public client)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.client_secret">
+                <source>Client secret</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.client_secret.description">
+                <source>Stored encrypted. Alternatively enter a reference such as env://OIDC_CLIENT_SECRET.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.client_key">
+                <source>Private key</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.client_key.description">
+                <source>Reference to a PEM or JWK file (file:///…) or environment variable (env://…) for private_key_jwt.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.client_key_passphrase">
+                <source>Key passphrase</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.scopes">
+                <source>Scopes</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.profiles">
+                <source>Security profiles</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.profiles.description">
+                <source>The baseline profile (RFC 9700) is always active unless &quot;legacy&quot; is selected.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.profiles.oauth21">
+                <source>OAuth 2.1</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.profiles.legacy">
+                <source>Legacy (weakens security, only for outdated providers)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.pushed_authorization_requests">
+                <source>Pushed authorization requests (PAR)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.pushed_authorization_requests.description">
+                <source>Used automatically if the provider supports it (RFC 9126).</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.token_signing_algorithms">
+                <source>Accepted token signature algorithms</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.token_signing_algorithms.description">
+                <source>Empty: all algorithms the active profiles allow.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.max_clock_skew">
+                <source>Tolerated clock skew (seconds, 0 = default)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.fetch_userinfo">
+                <source>Fetch UserInfo after login</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.offline_access_requires_consent">
+                <source>Ask for consent when requesting offline access</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.default_max_age">
+                <source>Maximum authentication age (seconds, 0 = none)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.default_max_age.description">
+                <source>Forces a new authentication at the provider if the last one is older.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provisioning_mode">
+                <source>Users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provisioning_mode.create_and_link">
+                <source>Link existing users, create new ones</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provisioning_mode.create">
+                <source>Always create new users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provisioning_mode.link">
+                <source>Only existing users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.link_by_verified_email">
+                <source>Link existing users by verified e-mail address</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.link_by_verified_email.description">
+                <source>Only enable if the provider verifies e-mail addresses reliably. The link is stored permanently.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.fe_storage_pid">
+                <source>Storage folder for new frontend users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.fe_groups">
+                <source>Groups of new frontend users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.be_groups">
+                <source>Groups of new backend users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.claim_mapping">
+                <source>Field mapping</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.claim_mapping.description">
+                <source>One line per field: &quot;field = claim&quot;. Privilege-related fields (admin, password, mounts, …) can never be set.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.group_mapping">
+                <source>Group mapping</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.group_mapping.description">
+                <source>One line per rule: &quot;claim = value =&gt; frontend:UID, backend:UID&quot;.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.group_sync">
+                <source>Synchronise groups</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.group_sync.description">
+                <source>Removes mapped groups the user no longer has at the provider; otherwise groups are only added.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.be_required_acr">
+                <source>Required authentication strength for the backend</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.be_required_acr.description">
+                <source>acr values, one of which must be achieved, e.g. &quot;phr&quot; (phishing-resistant).</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.tab.general">
+                <source>General</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.tab.connection">
+                <source>Connection</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.tab.security">
+                <source>Security</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.tab.openid_connect">
+                <source>OpenID Connect</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.tab.users">
+                <source>Users</source>
+            </trans-unit>
+            <trans-unit id="be_groups.tx_oidcauthentication_require_oidc" resname="be_groups.tx_oidcauthentication_require_oidc">
+                <source>Require OpenID Connect login</source>
+            </trans-unit>
+            <trans-unit id="be_groups.tx_oidcauthentication_require_oidc.description" resname="be_groups.tx_oidcauthentication_require_oidc.description">
+                <source>Members of this group (also through subgroups) can no longer sign in with a password when the extension setting "Backend password login" is "groups".</source>
+            </trans-unit>
+            <trans-unit id="tt_content.CType.oidcauthentication_login" resname="tt_content.CType.oidcauthentication_login">
+                <source>Login with OpenID Connect</source>
+            </trans-unit>
+            <trans-unit id="tt_content.CType.oidcauthentication_login.description" resname="tt_content.CType.oidcauthentication_login.description">
+                <source>Login buttons of the providers of this site; account actions and logout for signed-in users.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provider_type" resname="tx_oidcauthentication_provider.provider_type">
+                <source>Product</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provider_type.description" resname="tx_oidcauthentication_provider.provider_type.description">
+                <source>Selects the logo and enables product-specific features such as account actions for Bare.ID and Keycloak.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.provider_type.generic" resname="tx_oidcauthentication_provider.provider_type.generic">
+                <source>Other OpenID Provider</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.account_actions" resname="tx_oidcauthentication_provider.account_actions">
+                <source>Account actions</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.account_actions.description" resname="tx_oidcauthentication_provider.account_actions.description">
+                <source>Links for signed-in users to change their password, set up second factors and more at the provider (Keycloak application-initiated actions).</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.account_actions.auto" resname="tx_oidcauthentication_provider.account_actions.auto">
+                <source>Automatic (Bare.ID and Keycloak)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.account_actions.on" resname="tx_oidcauthentication_provider.account_actions.on">
+                <source>Enabled</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.account_actions.off" resname="tx_oidcauthentication_provider.account_actions.off">
+                <source>Disabled</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

@@ -1,0 +1,6 @@
+# Content element "Login with OpenID Connect": login buttons, or account actions and logout for logged-in users.
+tt_content.oidcauthentication_login = USER_INT
+tt_content.oidcauthentication_login {
+    userFunc = Sritterkh\OidcAuthentication\Frontend\LoginContentElement->render
+    templateRootPaths.10 = {$oidcauthentication.frontend.templateRootPath}
+}

@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:oidcauthentication/Resources/Private/Language/locallang_mod.xlf" product-name="oidcauthentication">
+        <header/>
+        <body>
+            <trans-unit id="mlang_tabs_tab" resname="mlang_tabs_tab">
+                <source>OpenID Connect</source>
+                <target>OpenID Connect</target>
+            </trans-unit>
+            <trans-unit id="mlang_labels_tablabel" resname="mlang_labels_tablabel">
+                <source>Single sign-on providers</source>
+                <target>Single-Sign-on-Anbieter</target>
+            </trans-unit>
+            <trans-unit id="mlang_labels_tabdescr" resname="mlang_labels_tabdescr">
+                <source>Configure OpenID Connect providers for frontend and backend login, test connections and review their security.</source>
+                <target>OpenID-Connect-Anbieter für Frontend- und Backend-Login konfigurieren, Verbindungen testen und die Sicherheit prüfen.</target>
+            </trans-unit>
+            <trans-unit id="module.title" resname="module.title">
+                <source>Single sign-on with OpenID Connect</source>
+                <target>Single Sign-on mit OpenID Connect</target>
+            </trans-unit>
+            <trans-unit id="module.button.add" resname="module.button.add">
+                <source>Add provider</source>
+                <target>Anbieter hinzufügen</target>
+            </trans-unit>
+            <trans-unit id="module.button.back" resname="module.button.back">
+                <source>Back</source>
+                <target>Zurück</target>
+            </trans-unit>
+            <trans-unit id="module.button.edit" resname="module.button.edit">
+                <source>Edit</source>
+                <target>Bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="promo.title" resname="promo.title">
+                <source>Bare.ID — identity and access management from Germany</source>
+                <target>Bare.ID — Identity & Access Management aus Deutschland</target>
+            </trans-unit>
+            <trans-unit id="promo.subtitle" resname="promo.subtitle">
+                <source>Managed single sign-on built on Keycloak</source>
+                <target>Managed Single Sign-on auf Basis von Keycloak</target>
+            </trans-unit>
+            <trans-unit id="promo.text" resname="promo.text">
+                <source>Bare.ID is a managed identity platform built on Keycloak and operated in Germany. It works with this extension out of the box — including passkeys, multi-factor authentication, step-up and account self-service.</source>
+                <target>Bare.ID ist eine Managed-Identity-Plattform auf Basis von Keycloak, betrieben in Deutschland. Sie funktioniert mit dieser Erweiterung ohne Umwege — inklusive Passkeys, Mehr-Faktor-Authentifizierung, Step-up und Konto-Self-Service.</target>
+            </trans-unit>
+            <trans-unit id="promo.feature.sovereign" resname="promo.feature.sovereign">
+                <source>Operated and supported in Germany</source>
+                <target>In Deutschland betrieben und betreut</target>
+            </trans-unit>
+            <trans-unit id="promo.feature.passkeys" resname="promo.feature.passkeys">
+                <source>Passkeys, security keys and authenticator apps for editors and website users</source>
+                <target>Passkeys, Sicherheitsschlüssel und Authenticator-Apps für Redakteure und Website-Benutzer</target>
+            </trans-unit>
+            <trans-unit id="promo.feature.selfservice" resname="promo.feature.selfservice">
+                <source>Password changes and second factors directly from your website (account actions)</source>
+                <target>Passwortänderung und zweite Faktoren direkt aus Ihrer Website (Konto-Aktionen)</target>
+            </trans-unit>
+            <trans-unit id="promo.setup" resname="promo.setup">
+                <source>Set up Bare.ID</source>
+                <target>Bare.ID einrichten</target>
+            </trans-unit>
+            <trans-unit id="promo.more" resname="promo.more">
+                <source>Learn more about Bare.ID</source>
+                <target>Mehr über Bare.ID</target>
+            </trans-unit>
+            <trans-unit id="promo.url" resname="promo.url">
+                <source>https://www.bare.id/en</source>
+                <target>https://www.bare.id</target>
+            </trans-unit>
+            <trans-unit id="warning.lockout.title" resname="warning.lockout.title">
+                <source>Risk of being locked out</source>
+                <target>Gefahr des Aussperrens</target>
+            </trans-unit>
+            <trans-unit id="warning.lockout.text" resname="warning.lockout.text">
+                <source>Password login is restricted, but no backend provider is available. Add a backend provider or set the extension setting "Backend password login" to "allowed".</source>
+                <target>Der Passwort-Login ist eingeschränkt, aber es ist kein Backend-Anbieter verfügbar. Fügen Sie einen Backend-Anbieter hinzu oder setzen Sie die Erweiterungseinstellung „Backend password login“ auf „allowed“.</target>
+            </trans-unit>
+            <trans-unit id="warning.invalid.title" resname="warning.invalid.title">
+                <source>The provider "%s" is invalid and not used</source>
+                <target>Der Anbieter „%s“ ist ungültig und wird nicht verwendet</target>
+            </trans-unit>
+            <trans-unit id="list.provider" resname="list.provider">
+                <source>Provider</source>
+                <target>Anbieter</target>
+            </trans-unit>
+            <trans-unit id="list.identifier" resname="list.identifier">
+                <source>Identifier</source>
+                <target>Kennung</target>
+            </trans-unit>
+            <trans-unit id="list.contexts" resname="list.contexts">
+                <source>Login for</source>
+                <target>Login für</target>
+            </trans-unit>
+            <trans-unit id="list.source" resname="list.source">
+                <source>Source</source>
+                <target>Quelle</target>
+            </trans-unit>
+            <trans-unit id="list.status" resname="list.status">
+                <source>Status</source>
+                <target>Status</target>
+            </trans-unit>
+            <trans-unit id="list.assess" resname="list.assess">
+                <source>Test and assess</source>
+                <target>Testen und bewerten</target>
+            </trans-unit>
+            <trans-unit id="list.empty.title" resname="list.empty.title">
+                <source>No provider configured yet</source>
+                <target>Noch kein Anbieter konfiguriert</target>
+            </trans-unit>
+            <trans-unit id="list.empty.text" resname="list.empty.text">
+                <source>Add a provider from one of the presets to offer single sign-on.</source>
+                <target>Fügen Sie einen Anbieter aus einer der Vorlagen hinzu, um Single Sign-on anzubieten.</target>
+            </trans-unit>
+            <trans-unit id="list.yamlHint" resname="list.yamlHint">
+                <source>Providers can also be defined as code in config/system/oidcauthentication.yaml; they are shown here read-only.</source>
+                <target>Anbieter können auch als Code in config/system/oidcauthentication.yaml definiert werden; sie erscheinen hier schreibgeschützt.</target>
+            </trans-unit>
+            <trans-unit id="context.frontend" resname="context.frontend">
+                <source>Frontend</source>
+                <target>Frontend</target>
+            </trans-unit>
+            <trans-unit id="context.backend" resname="context.backend">
+                <source>Backend</source>
+                <target>Backend</target>
+            </trans-unit>
+            <trans-unit id="source.record" resname="source.record">
+                <source>Record</source>
+                <target>Datensatz</target>
+            </trans-unit>
+            <trans-unit id="source.yaml" resname="source.yaml">
+                <source>YAML (read-only)</source>
+                <target>YAML (schreibgeschützt)</target>
+            </trans-unit>
+            <trans-unit id="status.enabled" resname="status.enabled">
+                <source>Enabled</source>
+                <target>Aktiv</target>
+            </trans-unit>
+            <trans-unit id="status.disabled" resname="status.disabled">
+                <source>Disabled</source>
+                <target>Deaktiviert</target>
+            </trans-unit>
+            <trans-unit id="new.title" resname="new.title">
+                <source>Add a provider</source>
+                <target>Anbieter hinzufügen</target>
+            </trans-unit>
+            <trans-unit id="new.text" resname="new.text">
+                <source>Choose a preset. The form is filled with secure defaults; the best options are negotiated from the provider’s metadata automatically.</source>
+                <target>Wählen Sie eine Vorlage. Das Formular wird mit sicheren Standardwerten gefüllt; die besten Optionen werden automatisch aus den Metadaten des Anbieters ausgehandelt.</target>
+            </trans-unit>
+            <trans-unit id="new.featured" resname="new.featured">
+                <source>Recommended</source>
+                <target>Empfohlen</target>
+            </trans-unit>
+            <trans-unit id="new.issuer" resname="new.issuer">
+                <source>Issuer</source>
+                <target>Issuer</target>
+            </trans-unit>
+            <trans-unit id="new.use" resname="new.use">
+                <source>Use preset</source>
+                <target>Vorlage verwenden</target>
+            </trans-unit>
+            <trans-unit id="new.documentation" resname="new.documentation">
+                <source>Documentation</source>
+                <target>Dokumentation</target>
+            </trans-unit>
+            <trans-unit id="preset.bare_id.description" resname="preset.bare_id.description">
+                <source>Managed Keycloak from Germany with passkeys, MFA, step-up and account actions.</source>
+                <target>Managed Keycloak aus Deutschland mit Passkeys, MFA, Step-up und Konto-Aktionen.</target>
+            </trans-unit>
+            <trans-unit id="preset.keycloak.description" resname="preset.keycloak.description">
+                <source>Self-hosted Keycloak; account actions (password change, second factors) are supported.</source>
+                <target>Selbst betriebenes Keycloak; Konto-Aktionen (Passwortänderung, zweite Faktoren) werden unterstützt.</target>
+            </trans-unit>
+            <trans-unit id="preset.entra_id.description" resname="preset.entra_id.description">
+                <source>Microsoft Entra ID (formerly Azure AD) for Microsoft 365 organisations.</source>
+                <target>Microsoft Entra ID (früher Azure AD) für Microsoft-365-Organisationen.</target>
+            </trans-unit>
+            <trans-unit id="preset.adfs.description" resname="preset.adfs.description">
+                <source>Active Directory Federation Services for on-premises Active Directory.</source>
+                <target>Active Directory Federation Services für lokales Active Directory.</target>
+            </trans-unit>
+            <trans-unit id="preset.google.description" resname="preset.google.description">
+                <source>Google accounts and Google Workspace.</source>
+                <target>Google-Konten und Google Workspace.</target>
+            </trans-unit>
+            <trans-unit id="preset.generic.description" resname="preset.generic.description">
+                <source>Any OpenID Provider supporting OpenID Connect Discovery.</source>
+                <target>Jeder OpenID Provider mit Unterstützung für OpenID Connect Discovery.</target>
+            </trans-unit>
+            <trans-unit id="show.readOnly" resname="show.readOnly">
+                <source>This provider is defined in YAML and cannot be edited here.</source>
+                <target>Dieser Anbieter ist in YAML definiert und kann hier nicht bearbeitet werden.</target>
+            </trans-unit>
+            <trans-unit id="show.redirectUris" resname="show.redirectUris">
+                <source>Redirect URIs</source>
+                <target>Redirect-URIs</target>
+            </trans-unit>
+            <trans-unit id="show.redirectUris.text" resname="show.redirectUris.text">
+                <source>Register these URIs for the client at the provider: the redirect URI and, for logout, the post-logout redirect URI and the back- or front-channel logout URI (whichever the provider supports).</source>
+                <target>Registrieren Sie diese URIs für den Client beim Anbieter: die Redirect-URI, für den Logout die Post-Logout-Redirect-URI sowie die Back- oder Front-Channel-Logout-URI (je nachdem, was der Anbieter unterstützt).</target>
+            </trans-unit>
+            <trans-unit id="show.redirectUris.none" resname="show.redirectUris.none">
+                <source>The provider is not offered anywhere yet: enable the site set "oidcauthentication/frontend" on a site or the backend context.</source>
+                <target>Der Anbieter wird noch nirgends angeboten: Aktivieren Sie das Site Set „oidcauthentication/frontend“ auf einer Site oder den Backend-Kontext.</target>
+            </trans-unit>
+            <trans-unit id="show.connection" resname="show.connection">
+                <source>Connection and security</source>
+                <target>Verbindung und Sicherheit</target>
+            </trans-unit>
+            <trans-unit id="show.connection.ok" resname="show.connection.ok">
+                <source>Connected: the provider metadata is valid.</source>
+                <target>Verbunden: Die Metadaten des Anbieters sind gültig.</target>
+            </trans-unit>
+            <trans-unit id="show.connection.failed" resname="show.connection.failed">
+                <source>Connection failed</source>
+                <target>Verbindung fehlgeschlagen</target>
+            </trans-unit>
+            <trans-unit id="show.grade" resname="show.grade">
+                <source>Grade</source>
+                <target>Note</target>
+            </trans-unit>
+            <trans-unit id="show.score" resname="show.score">
+                <source>(score %s of 100)</source>
+                <target>(%s von 100 Punkten)</target>
+            </trans-unit>
+            <trans-unit id="show.negotiated" resname="show.negotiated">
+                <source>Negotiated configuration</source>
+                <target>Ausgehandelte Konfiguration</target>
+            </trans-unit>
+            <trans-unit id="show.findings" resname="show.findings">
+                <source>Findings</source>
+                <target>Befunde</target>
+            </trans-unit>
+            <trans-unit id="show.endpoints" resname="show.endpoints">
+                <source>Endpoints</source>
+                <target>Endpunkte</target>
+            </trans-unit>
+            <trans-unit id="show.publicJwks" resname="show.publicJwks">
+                <source>Public client keys</source>
+                <target>Öffentliche Client-Schlüssel</target>
+            </trans-unit>
+            <trans-unit id="show.publicJwks.text" resname="show.publicJwks.text">
+                <source>Register these keys at the provider for private_key_jwt client authentication.</source>
+                <target>Registrieren Sie diese Schlüssel beim Anbieter für die Client-Authentifizierung mit private_key_jwt.</target>
+            </trans-unit>
+            <trans-unit id="negotiated.client_authentication_method" resname="negotiated.client_authentication_method">
+                <source>Client authentication</source>
+                <target>Client-Authentifizierung</target>
+            </trans-unit>
+            <trans-unit id="negotiated.pushed_authorization_requests" resname="negotiated.pushed_authorization_requests">
+                <source>Pushed authorization requests (PAR)</source>
+                <target>Pushed Authorization Requests (PAR)</target>
+            </trans-unit>
+            <trans-unit id="negotiated.pkce_method" resname="negotiated.pkce_method">
+                <source>PKCE</source>
+                <target>PKCE</target>
+            </trans-unit>
+            <trans-unit id="negotiated.issuer_parameter_required" resname="negotiated.issuer_parameter_required">
+                <source>Issuer identification (RFC 9207)</source>
+                <target>Issuer-Identifikation (RFC 9207)</target>
+            </trans-unit>
+            <trans-unit id="negotiated.token_signing_algorithms" resname="negotiated.token_signing_algorithms">
+                <source>ID token signature algorithms</source>
+                <target>Signaturalgorithmen für ID-Tokens</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

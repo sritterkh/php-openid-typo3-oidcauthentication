@@ -1,0 +1,11 @@
+# cat=Configuration; type=string; label=Provider file: YAML file with providers defined as code, absolute or relative to the project root (default: config/system/oidcauthentication.yaml)
+providersFile = config/system/oidcauthentication.yaml
+
+# cat=Backend; type=options[Allowed=allowed,Disabled for users of marked groups=groups,Disabled for everyone=disabled]; label=Backend password login: whether users may still sign in with a password. "groups" disables it for users of backend groups marked "Require OpenID Connect".
+backendPasswordLogin = allowed
+
+# cat=Frontend; type=string; label=Frontend path segment: path segment of the frontend endpoints, e.g. "_oidcauthentication" in https://www.example.com/_oidcauthentication/{provider}/login. Can be overridden per site (setting "oidcauthentication.frontend.pathSegment"). Changing it changes the redirect URIs to register at the providers.
+frontendPathSegment = _oidcauthentication
+
+# cat=Backend; type=boolean; label=Show the Bare.ID section in the backend module: information about Bare.ID, a managed identity platform supported by this extension. Disable to hide it.
+showBareIdPromotion = 1

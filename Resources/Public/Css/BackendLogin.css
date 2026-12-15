@@ -1,0 +1,4 @@
+/* The login layout always renders a submit button for its form; OpenID Connect logins use the provider buttons. */
+.typo3-login-form:has(.oidcauthentication-login) #t3-login-submit-section {
+    display: none;
+}

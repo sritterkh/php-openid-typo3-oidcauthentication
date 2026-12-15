@@ -1,0 +1,8 @@
+"pages"
+,"uid","pid","title","doktype","slug","is_siteroot"
+,1,0,"Root",1,"/",1
+,2,1,"Users",254,"/users",0
+"fe_groups"
+,"uid","pid","title"
+,1,2,"Customers"
+,2,2,"Members"

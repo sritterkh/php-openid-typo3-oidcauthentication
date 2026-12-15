@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:oidcauthentication/Resources/Private/Language/locallang.xlf" product-name="oidcauthentication">
+        <header/>
+        <body>
+            <trans-unit id="login.provider" resname="login.provider">
+                <source>Single sign-on</source>
+                <target>Single Sign-on</target>
+            </trans-unit>
+            <trans-unit id="login.noProviders" resname="login.noProviders">
+                <source>No single sign-on provider is configured for the backend.</source>
+                <target>Für das Backend ist kein Single-Sign-on-Anbieter konfiguriert.</target>
+            </trans-unit>
+            <trans-unit id="login.error.title" resname="login.error.title">
+                <source>Login failed</source>
+                <target>Anmeldung fehlgeschlagen</target>
+            </trans-unit>
+            <trans-unit id="login.error.default" resname="login.error.default">
+                <source>The login could not be completed. Please try again.</source>
+                <target>Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.</target>
+            </trans-unit>
+            <trans-unit id="login.error.login_failed" resname="login.error.login_failed">
+                <source>The login could not be completed. Please try again.</source>
+                <target>Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.</target>
+            </trans-unit>
+            <trans-unit id="login.error.user_not_linked" resname="login.error.user_not_linked">
+                <source>Your account at the provider is not linked to a TYPO3 user.</source>
+                <target>Ihr Konto beim Anbieter ist mit keinem TYPO3-Benutzer verknüpft.</target>
+            </trans-unit>
+            <trans-unit id="login.error.user_disabled" resname="login.error.user_disabled">
+                <source>Your TYPO3 user is disabled.</source>
+                <target>Ihr TYPO3-Benutzer ist deaktiviert.</target>
+            </trans-unit>
+            <trans-unit id="login.error.provisioning_not_allowed" resname="login.error.provisioning_not_allowed">
+                <source>Users cannot be created for this provider.</source>
+                <target>Für diesen Anbieter können keine Benutzer angelegt werden.</target>
+            </trans-unit>
+            <trans-unit id="login.error.protocol.access_denied" resname="login.error.protocol.access_denied">
+                <source>The login was cancelled or denied at the provider.</source>
+                <target>Die Anmeldung wurde beim Anbieter abgebrochen oder abgelehnt.</target>
+            </trans-unit>
+            <trans-unit id="login.error.security.authentication_requirement_not_met" resname="login.error.security.authentication_requirement_not_met">
+                <source>The backend requires a stronger sign-in method (e.g. a security key). Please sign in again with it.</source>
+                <target>Das Backend erfordert eine stärkere Anmeldemethode (z. B. einen Sicherheitsschlüssel). Bitte melden Sie sich damit erneut an.</target>
+            </trans-unit>
+            <trans-unit id="login.error.transaction.not_found" resname="login.error.transaction.not_found">
+                <source>The login has expired or was started in another browser. Please try again.</source>
+                <target>Die Anmeldung ist abgelaufen oder wurde in einem anderen Browser begonnen. Bitte versuchen Sie es erneut.</target>
+            </trans-unit>
+            <trans-unit id="login.error.transaction.expired" resname="login.error.transaction.expired">
+                <source>The login has expired. Please try again.</source>
+                <target>Die Anmeldung ist abgelaufen. Bitte versuchen Sie es erneut.</target>
+            </trans-unit>
+            <trans-unit id="login.error.not_logged_in" resname="login.error.not_logged_in">
+                <source>Please sign in first.</source>
+                <target>Bitte melden Sie sich zuerst an.</target>
+            </trans-unit>
+            <trans-unit id="login.error.session_mismatch" resname="login.error.session_mismatch">
+                <source>You confirmed with a different account than the one you are signed in with.</source>
+                <target>Sie haben sich mit einem anderen Konto bestätigt als dem, mit dem Sie angemeldet sind.</target>
+            </trans-unit>
+            <trans-unit id="login.error.action_not_supported" resname="login.error.action_not_supported">
+                <source>This action is not available for your account.</source>
+                <target>Diese Aktion ist für Ihr Konto nicht verfügbar.</target>
+            </trans-unit>
+            <trans-unit id="login.error.invalid_request" resname="login.error.invalid_request">
+                <source>The request was invalid.</source>
+                <target>Die Anfrage war ungültig.</target>
+            </trans-unit>
+            <trans-unit id="account.action.updatePassword" resname="account.action.updatePassword">
+                <source>Change password</source>
+                <target>Passwort ändern</target>
+            </trans-unit>
+            <trans-unit id="account.action.registerPasskey" resname="account.action.registerPasskey">
+                <source>Add a passkey</source>
+                <target>Passkey hinzufügen</target>
+            </trans-unit>
+            <trans-unit id="account.action.configureTotp" resname="account.action.configureTotp">
+                <source>Set up an authenticator app</source>
+                <target>Authenticator-App einrichten</target>
+            </trans-unit>
+            <trans-unit id="account.action.updateProfile" resname="account.action.updateProfile">
+                <source>Edit profile</source>
+                <target>Profil bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="account.logout" resname="account.logout">
+                <source>Sign out</source>
+                <target>Abmelden</target>
+            </trans-unit>
+            <trans-unit id="account.status.success" resname="account.status.success">
+                <source>Your account has been updated.</source>
+                <target>Ihr Konto wurde aktualisiert.</target>
+            </trans-unit>
+            <trans-unit id="account.status.cancelled" resname="account.status.cancelled">
+                <source>The action was cancelled.</source>
+                <target>Die Aktion wurde abgebrochen.</target>
+            </trans-unit>
+            <trans-unit id="account.status.error" resname="account.status.error">
+                <source>The action could not be completed.</source>
+                <target>Die Aktion konnte nicht abgeschlossen werden.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

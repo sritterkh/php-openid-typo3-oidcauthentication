@@ -1,0 +1,306 @@
+..  _configuration-providers:
+
+=================
+Provider options
+=================
+
+A complete example of :file:`config/system/oidcauthentication.yaml`:
+
+..  code-block:: yaml
+    :caption: config/system/oidcauthentication.yaml
+
+    providers:
+      company:
+        type: bare_id
+        title: Company login
+        button_label: Sign in with Company ID
+        contexts: [frontend, backend]
+        issuer: https://id.example.com/realms/main
+        client:
+          id: typo3
+          authentication:
+            method: auto
+            secret: 'env://OIDC_CLIENT_SECRET'
+        scopes: [profile, email]
+        profiles: [oauth21]
+        provisioning:
+          mode: create_and_link
+          frontend: { storage_pid: 12, groups: [1] }
+          backend: { groups: [2] }
+          claim_mapping:
+            email: email
+            first_name: given_name
+          group_mapping:
+            - { claim: groups, value: editors, backend_group: 4 }
+          group_sync: sync
+        backend:
+          required_acr: [phr]
+
+The key below `providers` is the provider's identifier: lower-case letters,
+digits, `-` and `_`. It is part of the endpoint URLs.
+
+..  _configuration-providers-general:
+
+General
+=======
+
+..  confval:: type
+    :name: provider-type
+    :type: string
+    :default: generic
+
+    The product: `generic`, `bare_id`, `keycloak`, `entra_id`, `adfs` or
+    `google`. Selects the icon and enables product features such as
+    :ref:`account actions <developer-account-actions>`.
+
+..  confval:: title
+    :name: provider-title
+    :type: string
+    :default: the identifier
+
+    Name of the provider in the backend.
+
+..  confval:: button_label
+    :name: provider-button-label
+    :type: string
+    :default: the title
+
+    Text of the login button.
+
+..  confval:: enabled
+    :name: provider-enabled
+    :type: boolean
+    :default: true
+
+    Disabled providers are not offered anywhere.
+
+..  confval:: contexts
+    :name: provider-contexts
+    :type: list of strings
+    :default: [frontend]
+
+    Where the provider is offered: `frontend`, `backend` or both.
+
+..  confval:: account_actions
+    :name: provider-account-actions
+    :type: boolean
+    :default: true for `bare_id` and `keycloak`
+
+    Whether signed-in users can start account actions at the provider.
+
+..  _configuration-providers-connection:
+
+Connection
+==========
+
+..  confval:: issuer
+    :name: provider-issuer
+    :type: string
+    :required: true
+
+    The provider's issuer identifier. The metadata is discovered from
+    :samp:`{issuer}/.well-known/openid-configuration` and validated.
+
+..  confval:: client.id
+    :name: provider-client-id
+    :type: string
+    :required: true
+
+    The client ID registered at the provider.
+
+..  confval:: client.authentication.method
+    :name: provider-client-authentication-method
+    :type: string
+    :default: auto
+
+    `auto` selects the strongest method the credentials, the security profiles
+    and the provider support. Explicit values: `private_key_jwt`,
+    `client_secret_jwt`, `client_secret_basic`, `client_secret_post`, `none`.
+
+    ..  tip::
+        Provider metadata lists the methods a provider supports in general.
+        If the client is registered for one specific method, configure it
+        explicitly.
+
+..  confval:: client.authentication.secret
+    :name: provider-client-secret
+    :type: secret reference
+
+    The client secret: `env://VARIABLE`, `file:///path/to/file` or, in YAML,
+    `plain:value` (not recommended). Secrets entered in records are encrypted
+    when saved.
+
+..  confval:: client.authentication.key
+    :name: provider-client-key
+    :type: key reference
+
+    Private key for `private_key_jwt` (PEM or JWK): `file:///path/key.pem`,
+    `env://VARIABLE` or inline. Keys pasted into records are encrypted when
+    saved. The public keys to register are shown in the module.
+
+..  confval:: client.authentication.key_passphrase
+    :name: provider-client-key-passphrase
+    :type: secret reference
+
+    Passphrase of an encrypted PEM key.
+
+..  confval:: scopes
+    :name: provider-scopes
+    :type: list of strings
+    :default: []
+
+    Scopes in addition to `openid`, e.g. `profile` and `email`. With
+    `offline_access`, consent is requested as required by OpenID Connect.
+
+..  _configuration-providers-security:
+
+Security
+========
+
+..  confval:: profiles
+    :name: provider-profiles
+    :type: list of strings
+    :default: []
+
+    Security profiles in addition to the always active baseline: `oauth21`
+    (OAuth 2.1 requirements), or `legacy` for providers that cannot meet the
+    baseline (not recommended).
+
+..  confval:: settings.pushed_authorization_requests
+    :name: provider-settings-par
+    :type: boolean
+    :default: true
+
+    Use pushed authorization requests if the provider supports them.
+
+..  confval:: settings.token_signing_algorithms
+    :name: provider-settings-token-signing-algorithms
+    :type: list of strings
+
+    Restrict the accepted ID token signature algorithms, e.g. `[PS256, ES256]`.
+
+..  confval:: settings.max_clock_skew
+    :name: provider-settings-max-clock-skew
+    :type: integer (seconds)
+    :default: 60
+
+    Tolerated clock difference when validating tokens (at most 120 seconds
+    with the baseline profile).
+
+..  confval:: backend.required_acr
+    :name: provider-backend-required-acr
+    :type: list of strings
+    :default: []
+
+    Backend logins must achieve one of these authentication context classes,
+    e.g. `[phr]` for phishing-resistant methods (security keys, passkeys) or
+    `[phrh]` for hardware-bound ones.
+
+..  _configuration-providers-openid-connect:
+
+OpenID Connect
+==============
+
+..  confval:: openid_connect.fetch_userinfo
+    :name: provider-fetch-userinfo
+    :type: boolean
+    :default: true
+
+    Fetch the UserInfo endpoint after login; its claims are available for
+    the claim mapping.
+
+..  confval:: openid_connect.default_max_age
+    :name: provider-default-max-age
+    :type: integer (seconds)
+
+    Require an authentication not older than this at every login.
+
+..  confval:: openid_connect.offline_access_requires_consent
+    :name: provider-offline-access-requires-consent
+    :type: boolean
+    :default: true
+
+    Add `prompt=consent` when `offline_access` is requested.
+
+..  _configuration-providers-provisioning:
+
+Users
+=====
+
+See :ref:`users` for how these options work together.
+
+..  confval:: provisioning.mode
+    :name: provider-provisioning-mode
+    :type: string
+    :default: create_and_link
+
+    `create_and_link`: use the linked user or create one; `create`: like
+    `create_and_link`, but never link existing users by e-mail address;
+    `link`: only users linked before can sign in.
+
+..  confval:: provisioning.link_by_verified_email
+    :name: provider-provisioning-link-by-verified-email
+    :type: boolean
+    :default: false
+
+    On first login, link an existing user with the same e-mail address if the
+    provider marks it as verified and exactly one user has it.
+
+    ..  warning::
+        Enable this only for providers that really verify e-mail addresses and
+        whose users you trust: whoever controls the address at the provider
+        gets access to the TYPO3 user.
+
+..  confval:: provisioning.frontend.storage_pid
+    :name: provider-provisioning-frontend-storage-pid
+    :type: integer
+    :default: 0
+
+    Folder for new frontend users. Without it, no frontend users are created.
+
+..  confval:: provisioning.frontend.groups
+    :name: provider-provisioning-frontend-groups
+    :type: list of integers
+
+    Groups of new frontend users.
+
+..  confval:: provisioning.backend.groups
+    :name: provider-provisioning-backend-groups
+    :type: list of integers
+
+    Groups of new backend users. Users created through OpenID Connect are
+    never administrators.
+
+..  confval:: provisioning.claim_mapping
+    :name: provider-provisioning-claim-mapping
+    :type: map of field to claim
+    :default: email, first_name, last_name and name from the standard claims
+
+    User fields set from claims at every login. Fields related to privileges
+    (`admin`, `usergroup`, `password`, `disable`, mount points, permissions, …)
+    can never be set from claims. In records: one `field = claim` per line.
+
+..  confval:: provisioning.username_claim
+    :name: provider-provisioning-username-claim
+    :type: string
+    :default: preferred_username
+
+    Claim for the username of new users; falls back to `email` and a value
+    derived from the subject. Usernames are made unique.
+
+..  confval:: provisioning.group_mapping
+    :name: provider-provisioning-group-mapping
+    :type: list of rules
+
+    Each rule grants a group when a claim contains a value:
+    `{ claim: groups, value: editors, frontend_group: 3, backend_group: 4 }`.
+    In records: one `claim = value => frontend:3, backend:4` per line.
+
+..  confval:: provisioning.group_sync
+    :name: provider-provisioning-group-sync
+    :type: string
+    :default: add
+
+    `add`: mapped groups are only added; `sync`: mapped groups are also removed
+    when their rule no longer matches. Groups assigned manually are never
+    removed.

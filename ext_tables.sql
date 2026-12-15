@@ -1,0 +1,78 @@
+CREATE TABLE tx_oidcauthentication_provider (
+    identifier varchar(64) DEFAULT '' NOT NULL,
+    title varchar(255) DEFAULT '' NOT NULL,
+    provider_type varchar(32) DEFAULT 'generic' NOT NULL,
+    account_actions varchar(1) DEFAULT '' NOT NULL,
+    contexts varchar(32) DEFAULT 'frontend' NOT NULL,
+    button_label varchar(255) DEFAULT '' NOT NULL,
+    issuer varchar(1024) DEFAULT '' NOT NULL,
+    discovery_mode varchar(16) DEFAULT 'openid' NOT NULL,
+    client_id varchar(255) DEFAULT '' NOT NULL,
+    authentication_method varchar(32) DEFAULT 'auto' NOT NULL,
+    client_secret text,
+    client_key varchar(1024) DEFAULT '' NOT NULL,
+    client_key_passphrase text,
+    scopes varchar(1024) DEFAULT 'profile email' NOT NULL,
+    profiles varchar(255) DEFAULT '' NOT NULL,
+    pushed_authorization_requests smallint(5) unsigned DEFAULT '1' NOT NULL,
+    token_signing_algorithms varchar(255) DEFAULT '' NOT NULL,
+    max_clock_skew int(11) unsigned DEFAULT '0' NOT NULL,
+    fetch_userinfo smallint(5) unsigned DEFAULT '1' NOT NULL,
+    offline_access_requires_consent smallint(5) unsigned DEFAULT '1' NOT NULL,
+    default_max_age int(11) unsigned DEFAULT '0' NOT NULL,
+    provisioning_mode varchar(32) DEFAULT 'create_and_link' NOT NULL,
+    link_by_verified_email smallint(5) unsigned DEFAULT '0' NOT NULL,
+    fe_storage_pid int(11) unsigned DEFAULT '0' NOT NULL,
+    fe_groups varchar(1024) DEFAULT '' NOT NULL,
+    be_groups varchar(1024) DEFAULT '' NOT NULL,
+    claim_mapping text,
+    group_mapping text,
+    group_sync smallint(5) unsigned DEFAULT '0' NOT NULL,
+    be_required_acr varchar(255) DEFAULT '' NOT NULL,
+
+    UNIQUE KEY identifier (identifier)
+);
+
+-- Without TCA: links are managed by the extension, never edited as records.
+CREATE TABLE tx_oidcauthentication_identity (
+    uid int(11) unsigned NOT NULL auto_increment,
+    pid int(11) unsigned DEFAULT '0' NOT NULL,
+    crdate int(11) unsigned DEFAULT '0' NOT NULL,
+    tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+    context varchar(16) DEFAULT '' NOT NULL,
+    provider varchar(64) DEFAULT '' NOT NULL,
+    issuer varchar(1024) DEFAULT '' NOT NULL,
+    subject varchar(255) DEFAULT '' NOT NULL,
+    issuer_hash char(64) DEFAULT '' NOT NULL,
+    user_uid int(11) unsigned DEFAULT '0' NOT NULL,
+    last_login int(11) unsigned DEFAULT '0' NOT NULL,
+
+    PRIMARY KEY (uid),
+    UNIQUE KEY identity (context, issuer_hash),
+    KEY user (context, user_uid)
+);
+
+CREATE TABLE be_groups (
+    tx_oidcauthentication_require_oidc tinyint(1) unsigned DEFAULT '0' NOT NULL
+);
+
+-- Sessions created through OpenID Connect, to end them on back- and front-channel logout. Only a hash of the TYPO3
+-- session identifier is stored.
+CREATE TABLE tx_oidcauthentication_session (
+    uid int(11) unsigned NOT NULL auto_increment,
+    pid int(11) unsigned DEFAULT '0' NOT NULL,
+    crdate int(11) unsigned DEFAULT '0' NOT NULL,
+    context varchar(16) DEFAULT '' NOT NULL,
+    session_hash char(64) DEFAULT '' NOT NULL,
+    provider varchar(64) DEFAULT '' NOT NULL,
+    issuer_hash char(64) DEFAULT '' NOT NULL,
+    subject_hash char(64) DEFAULT '' NOT NULL,
+    sid_hash char(64) DEFAULT '' NOT NULL,
+    user_uid int(11) unsigned DEFAULT '0' NOT NULL,
+    revoked int(11) unsigned DEFAULT '0' NOT NULL,
+
+    PRIMARY KEY (uid),
+    UNIQUE KEY session (context, session_hash),
+    KEY subject (issuer_hash, subject_hash),
+    KEY sid (issuer_hash, sid_hash)
+);

@@ -1,0 +1,72 @@
+{
+    "name": "sritterkh/typo3-oidcauthentication",
+    "description": "OpenID Connect login for TYPO3 frontend and backend users: secure by default, PAR, security profiles, provider records and configuration as code.",
+    "license": "MIT",
+    "type": "typo3-cms-extension",
+    "keywords": [
+        "TYPO3",
+        "extension",
+        "openid-connect",
+        "oidc",
+        "oauth2",
+        "sso",
+        "login",
+        "keycloak",
+        "entra-id"
+    ],
+    "authors": [
+        {
+            "name": "php-oauth-oidc contributors",
+            "homepage": "https://github.com/sritterkh/php-oauth-oidc/graphs/contributors"
+        }
+    ],
+    "homepage": "https://github.com/sritterkh/php-oauth-oidc",
+    "support": {
+        "issues": "https://github.com/sritterkh/php-oauth-oidc/issues",
+        "source": "https://github.com/sritterkh/php-oauth-oidc",
+        "docs": "https://docs.typo3.org/p/sritterkh/typo3-oidcauthentication/main/en-us/",
+        "security": "https://github.com/sritterkh/php-oauth-oidc/security/policy"
+    },
+    "require": {
+        "php": ">=8.4",
+        "ext-sodium": "*",
+        "sritterkh/jose-web-token": "self.version",
+        "sritterkh/oauth-client": "self.version",
+        "sritterkh/openid-connect": "self.version",
+        "symfony/yaml": "^7.4 || ^8.0",
+        "typo3/cms-backend": "^13.4 || ^14.3",
+        "typo3/cms-core": "^13.4 || ^14.3",
+        "typo3/cms-frontend": "^13.4 || ^14.3"
+    },
+    "require-dev": {
+        "sritterkh/oauth-test-kit": "self.version",
+        "phpunit/phpunit": "^12.5 || ^13.5",
+        "typo3/testing-framework": "^9.7"
+    },
+    "minimum-stability": "stable",
+    "autoload": {
+        "psr-4": {
+            "Sritterkh\\OidcAuthentication\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sritterkh\\OidcAuthentication\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        },
+        "bin-dir": ".Build/bin",
+        "sort-packages": true,
+        "vendor-dir": ".Build/vendor"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "oidcauthentication",
+            "web-dir": ".Build/public"
+        }
+    }
+}

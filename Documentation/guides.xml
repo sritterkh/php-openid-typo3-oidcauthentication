@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<guides xmlns="https://www.phpdoc.org/guides"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://www.phpdoc.org/guides ../vendor/phpdocumentor/guides-cli/resources/schema/guides.xsd"
+        links-are-relative="true">
+    <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
+               project-home="https://extensions.typo3.org/extension/oidcauthentication"
+               project-contact="https://github.com/sritterkh/php-oauth-oidc/issues"
+               project-repository="https://github.com/sritterkh/php-oauth-oidc"
+               project-issues="https://github.com/sritterkh/php-oauth-oidc/issues"
+               edit-on-github-branch="main"
+               edit-on-github="sritterkh/php-oauth-oidc"
+               typo3-core-preferred="13.4"
+               interlink-shortcode="sritterkh/typo3-oidcauthentication"/>
+    <project title="OIDC Authentication: OpenID Connect for TYPO3"
+             release="main"
+             version="main"
+             copyright="since 2026 by the php-oauth-oidc contributors"/>
+    <inventory id="t3coreapi" url="https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/"/>
+</guides>

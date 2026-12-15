@@ -1,0 +1,32 @@
+categories:
+  oidcauthentication:
+    label: 'OIDC Authentication'
+  oidcauthentication.frontend:
+    label: 'Frontend login'
+    parent: oidcauthentication
+
+settings:
+  oidcauthentication.frontend.enabled:
+    label: 'Enable OpenID Connect login on this site'
+    description: 'Provides the endpoints below "_oidcauthentication/" of the site.'
+    category: oidcauthentication.frontend
+    type: bool
+    default: true
+  oidcauthentication.frontend.providers:
+    label: 'Providers'
+    description: 'Identifiers of the providers available on this site. Empty: all frontend providers.'
+    category: oidcauthentication.frontend
+    type: stringlist
+    default: []
+  oidcauthentication.frontend.pathSegment:
+    label: 'Path segment'
+    description: 'Path segment of the endpoints on this site, e.g. "login" for /login/{provider}/callback. Empty: the extension setting (default "_oidcauthentication"). Changing it changes the redirect URIs to register at the providers.'
+    category: oidcauthentication.frontend
+    type: string
+    default: ''
+  oidcauthentication.frontend.templateRootPath:
+    label: 'Template root path of the login content element'
+    description: 'Additional path with a "Login.html" overriding the default template, e.g. EXT:site/Resources/Private/Templates/OIDC Authentication/.'
+    category: oidcauthentication.frontend
+    type: string
+    default: ''

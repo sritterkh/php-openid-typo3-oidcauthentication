@@ -1,0 +1,42 @@
+<html
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Login" />
+
+<f:section name="loginFormFields">
+    <f:asset.css identifier="oidcauthentication-backend-login" href="EXT:oidcauthentication/Resources/Public/Css/BackendLogin.css" />
+    <div class="oidcauthentication-login">
+
+    <f:if condition="{oidcauthenticationError}">
+        <div class="alert alert-danger" role="alert" id="oidcauthentication-login-error">
+            <div class="alert-title"><f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.title" /></div>
+            <div class="alert-message">
+                <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.{oidcauthenticationError}" default="{f:translate(key: 'LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.default')}" />
+            </div>
+        </div>
+    </f:if>
+
+    <f:if condition="{oidcauthenticationProviders}">
+        <f:then>
+            <div class="d-grid gap-2 mb-2 oidcauthentication-login-providers">
+                <f:for each="{oidcauthenticationProviders}" as="provider">
+                    <a class="btn btn-login" href="{provider.url}" data-oidcauthentication-provider="{provider.identifier}">
+                        <core:icon identifier="oidcauthentication-provider" size="small" />
+                        {provider.label}
+                    </a>
+                </f:for>
+            </div>
+        </f:then>
+        <f:else>
+            <p class="text-body-secondary">
+                <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.noProviders" />
+            </p>
+        </f:else>
+    </f:if>
+    </div>
+</f:section>
+
+</html>

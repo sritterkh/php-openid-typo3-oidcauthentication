@@ -1,0 +1,68 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang_mod.xlf:" />
+    <h1><f:translate key="{ll}module.title" /></h1>
+
+    <f:if condition="{showBareIdPromotion}">
+        <f:render partial="BareIdPromotion" arguments="{setupUrl: bareIdUrl}" />
+    </f:if>
+
+    <f:if condition="{lockoutRisk}">
+        <f:be.infobox title="{f:translate(key: '{ll}warning.lockout.title')}" state="2">
+            <f:translate key="{ll}warning.lockout.text" />
+        </f:be.infobox>
+    </f:if>
+    <f:for each="{errors}" as="error" key="identifier">
+        <f:be.infobox title="{f:translate(key: '{ll}warning.invalid.title', arguments: {0: identifier})}" state="2">{error}</f:be.infobox>
+    </f:for>
+
+    <f:if condition="{providers}">
+        <f:then>
+            <div class="table-fit">
+                <table class="table table-striped table-hover" id="oidcauthentication-providers">
+                    <thead>
+                        <tr>
+                            <th><f:translate key="{ll}list.provider" /></th>
+                            <th><f:translate key="{ll}list.identifier" /></th>
+                            <th><f:translate key="{ll}list.contexts" /></th>
+                            <th><f:translate key="{ll}list.source" /></th>
+                            <th><f:translate key="{ll}list.status" /></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{providers}" as="item">
+                            <tr data-oidcauthentication-provider="{item.definition.identifier}">
+                                <td><core:icon identifier="{item.icon}" size="small" /> <a href="{item.showUrl}">{item.definition.title}</a></td>
+                                <td><code>{item.definition.identifier}</code></td>
+                                <td><f:for each="{item.contexts}" as="context"><span class="badge badge-default"><f:translate key="{ll}context.{context}" /></span> </f:for></td>
+                                <td><f:translate key="{ll}source.{item.definition.source}" /></td>
+                                <td>
+                                    <f:if condition="{item.definition.enabled}">
+                                        <f:then><span class="badge badge-success"><f:translate key="{ll}status.enabled" /></span></f:then>
+                                        <f:else><span class="badge badge-default"><f:translate key="{ll}status.disabled" /></span></f:else>
+                                    </f:if>
+                                </td>
+                                <td class="col-control">
+                                    <div class="btn-group">
+                                        <a href="{item.showUrl}" class="btn btn-default"><core:icon identifier="actions-shield" size="small" /> <f:translate key="{ll}list.assess" /></a>
+                                        <f:if condition="{item.editUrl}"><a href="{item.editUrl}" class="btn btn-default"><core:icon identifier="actions-open" size="small" /></a></f:if>
+                                    </div>
+                                </td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
+            </div>
+        </f:then>
+        <f:else>
+            <f:be.infobox title="{f:translate(key: '{ll}list.empty.title')}" state="-1">
+                <p><f:translate key="{ll}list.empty.text" /></p>
+                <a href="{newUrl}" class="btn btn-primary"><f:translate key="{ll}module.button.add" /></a>
+            </f:be.infobox>
+        </f:else>
+    </f:if>
+    <p class="text-body-secondary"><f:translate key="{ll}list.yamlHint" /></p>
+</f:section>
+</html>

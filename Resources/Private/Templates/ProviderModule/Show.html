@@ -1,0 +1,75 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang_mod.xlf:" />
+    <h1><core:icon identifier="{icon}" size="medium" /> {provider.title}</h1>
+    <f:if condition="{readOnly}">
+        <f:be.infobox state="-1"><f:translate key="{ll}show.readOnly" /></f:be.infobox>
+    </f:if>
+
+    <h2><f:translate key="{ll}show.redirectUris" /></h2>
+    <p><f:translate key="{ll}show.redirectUris.text" /></p>
+    <f:if condition="{redirectUris}">
+        <f:then>
+            <table class="table table-striped" id="oidcauthentication-redirect-uris">
+                <f:for each="{redirectUris}" as="uri">
+                    <tr data-kind="{uri.kind}"><td><f:translate key="{ll}context.{uri.context}" /> · {uri.label}</td><td><code>{uri.kind}</code></td><td><code>{uri.uri}</code></td></tr>
+                </f:for>
+            </table>
+        </f:then>
+        <f:else>
+            <f:be.infobox state="1"><f:translate key="{ll}show.redirectUris.none" /></f:be.infobox>
+        </f:else>
+    </f:if>
+
+    <f:if condition="{assessment}">
+        <h2><f:translate key="{ll}show.connection" /></h2>
+        <f:if condition="{assessment.ok}">
+            <f:then>
+                <f:be.infobox state="0" title="{f:translate(key: '{ll}show.connection.ok')}">
+                    <span id="oidcauthentication-grade" class="badge badge-{gradeSeverity}"><f:translate key="{ll}show.grade" />: {grade}</span>
+                    <f:translate key="{ll}show.score" arguments="{0: score}" />
+                </f:be.infobox>
+
+                <h3><f:translate key="{ll}show.negotiated" /></h3>
+                <table class="table table-striped" id="oidcauthentication-negotiated">
+                    <tr><td><f:translate key="{ll}negotiated.client_authentication_method" /></td><td><code>{negotiated.client_authentication_method}</code></td></tr>
+                    <tr><td><f:translate key="{ll}negotiated.pushed_authorization_requests" /></td><td>{f:if(condition: negotiated.pushed_authorization_requests, then: '✓', else: '–')}</td></tr>
+                    <tr><td><f:translate key="{ll}negotiated.pkce_method" /></td><td><code>{negotiated.pkce_method}</code></td></tr>
+                    <tr><td><f:translate key="{ll}negotiated.issuer_parameter_required" /></td><td>{f:if(condition: negotiated.issuer_parameter_required, then: '✓', else: '–')}</td></tr>
+                    <tr><td><f:translate key="{ll}negotiated.token_signing_algorithms" /></td><td><f:for each="{negotiated.token_signing_algorithms}" as="algorithm"><code>{algorithm}</code> </f:for></td></tr>
+                </table>
+
+                <h3><f:translate key="{ll}show.findings" /></h3>
+                <table class="table table-striped" id="oidcauthentication-findings">
+                    <f:for each="{findings}" as="finding">
+                        <tr>
+                            <td><span class="badge badge-{finding.severity}">{finding.rating}</span></td>
+                            <td>{finding.message}<f:if condition="{finding.recommendation}"><br><span class="text-body-secondary">{finding.recommendation}</span></f:if></td>
+                        </tr>
+                    </f:for>
+                </table>
+
+                <h3><f:translate key="{ll}show.endpoints" /></h3>
+                <table class="table table-striped">
+                    <f:for each="{assessment.endpoints}" as="url" key="name">
+                        <f:if condition="{url}"><tr><td>{name}</td><td><code>{url}</code></td></tr></f:if>
+                    </f:for>
+                </table>
+
+                <f:if condition="{assessment.publicJwks}">
+                    <h3><f:translate key="{ll}show.publicJwks" /></h3>
+                    <p><f:translate key="{ll}show.publicJwks.text" /></p>
+                    <pre id="oidcauthentication-public-jwks">{assessment.publicJwks}</pre>
+                </f:if>
+            </f:then>
+            <f:else>
+                <f:be.infobox state="2" title="{f:translate(key: '{ll}show.connection.failed')}">
+                    <p id="oidcauthentication-connection-error">{assessment.error}</p>
+                    <p><code>{assessment.errorCode}</code></p>
+                </f:be.infobox>
+            </f:else>
+        </f:if>
+    </f:if>
+</f:section>
+</html>
