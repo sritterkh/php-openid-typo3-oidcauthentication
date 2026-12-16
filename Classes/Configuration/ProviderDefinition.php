@@ -6,6 +6,9 @@ namespace Sritterkh\OidcAuthentication\Configuration;
 
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Exception\ProfileViolationException;
+use Sritterkh\OAuth\Extension\ExtensionRegistry;
+use Sritterkh\OAuth\Mtls\Mtls;
+use Sritterkh\OidcAuthentication\Environment\MutualTlsClient;
 use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 
 /**
@@ -130,7 +133,18 @@ final class ProviderDefinition
             $config['openid_connect'] = $options;
         }
 
-        return RelyingPartyConfiguration::fromArray('oidcauthentication-' . $this->identifier, $config);
+        return RelyingPartyConfiguration::fromArray('oidcauthentication-' . $this->identifier, $config, extensions: self::extensions());
+    }
+
+    /**
+     * The built-in extensions ("jar", "dpop") plus mutual TLS with TYPO3's HTTP settings.
+     */
+    private static function extensions(): ExtensionRegistry
+    {
+        $registry = new ExtensionRegistry();
+        $registry->register(Mtls::KEY, static fn(array $options): Mtls => Mtls::withClient(MutualTlsClient::fromOptions($options)));
+
+        return $registry;
     }
 
     public function issuer(): string

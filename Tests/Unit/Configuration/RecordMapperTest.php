@@ -97,6 +97,32 @@ final class RecordMapperTest extends TestCase
         self::assertSame('create_and_link', $config['provisioning']['mode']);
         self::assertNull($config['provisioning']['claim_mapping']);
         self::assertSame('add', $config['provisioning']['group_sync']);
+        self::assertArrayNotHasKey('extensions', $config);
+    }
+
+    #[Test]
+    public function securityExtensionsAreMapped(): void
+    {
+        $config = RecordMapper::toConfig([
+            'request_objects' => 1,
+            'dpop' => 'required',
+            'tls_client_certificate' => '/keys/client.crt',
+            'tls_client_key' => 'file:///keys/client.key',
+            'tls_client_key_passphrase' => 'typo3-encrypted://xyz',
+        ]);
+
+        self::assertSame([
+            'jar' => [],
+            'dpop' => ['required' => true],
+            'mtls' => ['certificate' => '/keys/client.crt', 'key' => 'file:///keys/client.key', 'passphrase' => 'typo3-encrypted://xyz'],
+        ], $config['extensions']);
+
+        $withKey = RecordMapper::toConfig(['request_objects' => 1, 'client_key' => 'file:///keys/typo3.pem', 'client_key_passphrase' => 'env://PASS']);
+        self::assertSame(['jar' => ['key' => 'file:///keys/typo3.pem', 'key_passphrase' => 'env://PASS']], $withKey['extensions']);
+
+        $optional = RecordMapper::toConfig(['dpop' => 'optional', 'tls_client_certificate' => '/keys/client.crt']);
+        self::assertSame(['dpop' => ['required' => false], 'mtls' => ['certificate' => '/keys/client.crt', 'key' => '']], $optional['extensions']);
+        self::assertArrayNotHasKey('extensions', RecordMapper::toConfig(['dpop' => 'unknown']));
     }
 
     #[Test]

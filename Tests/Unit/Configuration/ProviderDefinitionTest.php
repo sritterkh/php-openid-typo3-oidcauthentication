@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Sritterkh\OAuth\Exception\ConfigurationException;
+use Sritterkh\OAuth\Exception\ProfileViolationException;
 use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
 use Sritterkh\OidcAuthentication\Configuration\LoginContext;
 use Sritterkh\OidcAuthentication\Configuration\ProviderDefinition;
@@ -103,6 +104,41 @@ final class ProviderDefinitionTest extends TestCase
         self::assertFalse($provider->provisioning->linkByVerifiedEmail);
         self::assertFalse($provider->provisioning->synchronizeGroups);
         self::assertSame('given_name', $provider->provisioning->claimMapping['first_name']);
+    }
+
+    #[Test]
+    public function fapiProvidersCombineDpopRequestObjectsAndMutualTls(): void
+    {
+        $provider = ProviderDefinition::fromArray('fapi', [
+            'issuer' => 'https://id.example.com',
+            'client' => ['id' => 'c', 'authentication' => ['method' => 'tls_client_auth']],
+            'profiles' => ['fapi2-security'],
+            'extensions' => ['jar' => ['key' => 'env://JAR_KEY'], 'dpop' => ['required' => true], 'mtls' => ['certificate' => '/keys/client.crt', 'key' => '/keys/client.key']],
+        ], ProviderDefinition::SOURCE_RECORD);
+
+        $configuration = $provider->relyingPartyConfiguration('https://www.example.com/callback')->client;
+        self::assertTrue($configuration->hasExtension('jar'));
+        self::assertTrue($configuration->hasExtension('dpop'));
+        self::assertTrue($configuration->hasExtension('mtls'));
+        self::assertContains('fapi2-security', $configuration->policy->profiles);
+        self::assertTrue($configuration->policy->requirePushedAuthorizationRequests());
+    }
+
+    #[Test]
+    public function mutualTlsNeedsCertificateAndKey(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('needs "certificate" and "key"');
+
+        ProviderDefinition::fromArray('m', ['issuer' => 'https://id.example.com', 'client' => ['id' => 'c'], 'extensions' => ['mtls' => ['certificate' => '/keys/client.crt']]], ProviderDefinition::SOURCE_RECORD);
+    }
+
+    #[Test]
+    public function fapiRejectsBearerTokens(): void
+    {
+        $this->expectException(ProfileViolationException::class);
+
+        ProviderDefinition::fromArray('f', ['issuer' => 'https://id.example.com', 'client' => ['id' => 'c', 'authentication' => ['method' => 'private_key_jwt', 'key' => 'env://KEY']], 'profiles' => ['fapi2-security']], ProviderDefinition::SOURCE_RECORD);
     }
 
     #[Test]

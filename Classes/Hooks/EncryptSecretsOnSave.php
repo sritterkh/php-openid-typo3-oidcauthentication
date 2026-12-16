@@ -14,7 +14,7 @@ use TYPO3\CMS\Core\DataHandling\DataHandler;
  */
 final class EncryptSecretsOnSave
 {
-    public const FIELDS = ['client_secret', 'client_key_passphrase', 'client_key'];
+    public const FIELDS = ['client_secret', 'client_key_passphrase', 'client_key', 'tls_client_key_passphrase'];
 
     public function __construct(private readonly SecretEncryptionFactory $encryption) {}
 

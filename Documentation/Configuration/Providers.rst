@@ -115,7 +115,9 @@ Connection
 
     `auto` selects the strongest method the credentials, the security profiles
     and the provider support. Explicit values: `private_key_jwt`,
-    `client_secret_jwt`, `client_secret_basic`, `client_secret_post`, `none`.
+    `client_secret_jwt`, `client_secret_basic`, `client_secret_post`,
+    `tls_client_auth`, `self_signed_tls_client_auth` (both need
+    :confval:`extensions.mtls <provider-extensions-mtls>`), `none`.
 
     ..  tip::
         Provider metadata lists the methods a provider supports in general.
@@ -163,8 +165,10 @@ Security
     :default: []
 
     Security profiles in addition to the always active baseline: `oauth21`
-    (OAuth 2.1 requirements), or `legacy` for providers that cannot meet the
-    baseline (not recommended).
+    (OAuth 2.1 requirements), `fapi2-security` (FAPI 2.0 Security Profile:
+    pushed authorization requests, issuer identification, `private_key_jwt` or
+    mutual TLS, DPoP or mutual TLS, only PS256, ES256 and EdDSA), or `legacy`
+    for providers that cannot meet the baseline (not recommended).
 
 ..  confval:: settings.pushed_authorization_requests
     :name: provider-settings-par
@@ -186,6 +190,58 @@ Security
 
     Tolerated clock difference when validating tokens (at most 120 seconds
     with the baseline profile).
+
+..  confval:: extensions.jar
+    :name: provider-extensions-jar
+    :type: object
+    :default: not enabled
+
+    Signed request objects (RFC 9101): the authorization request is signed with
+    the client key (or the client secret) and, with pushed authorization
+    requests, pushed to the provider. Options: `key` and `key_passphrase` for a
+    separate signing key (needed with `tls_client_auth`), `algorithm`. Backend
+    module: :guilabel:`Signed request objects (JAR)`; the client key of the
+    record is used.
+
+    ..  code-block:: yaml
+
+        extensions:
+          jar: {}
+
+..  confval:: extensions.dpop
+    :name: provider-extensions-dpop
+    :type: object
+    :default: not enabled
+
+    Binds the tokens to a key TYPO3 generates for every login (DPoP, RFC 9449),
+    so stolen tokens are useless. `required: false` accepts bearer tokens from
+    providers without DPoP support. Backend module: :guilabel:`Sender-constrained
+    tokens with DPoP`.
+
+    ..  code-block:: yaml
+
+        extensions:
+          dpop: { required: true }
+
+..  confval:: extensions.mtls
+    :name: provider-extensions-mtls
+    :type: object
+    :default: not enabled
+
+    Mutual TLS (RFC 8705): TYPO3 presents a client certificate to the
+    provider, which binds the tokens to it and can authenticate the client
+    with it. `certificate` and `key` are file paths, `passphrase` is a secret
+    reference. TYPO3's HTTP settings (proxy, CA bundle, allowed hosts) apply;
+    the provider's mutual-TLS endpoints are used automatically. Backend
+    module: tab :guilabel:`Mutual TLS`.
+
+    ..  code-block:: yaml
+
+        extensions:
+          mtls:
+            certificate: /var/www/keys/typo3-client.crt
+            key: /var/www/keys/typo3-client.key
+            passphrase: env://TYPO3_CLIENT_KEY_PASSPHRASE
 
 ..  confval:: backend.required_acr
     :name: provider-backend-required-acr

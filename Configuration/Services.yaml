@@ -25,6 +25,10 @@ services:
       $records: '@Sritterkh\OidcAuthentication\Configuration\RecordProviderSource'
       $yaml: '@Sritterkh\OidcAuthentication\Configuration\YamlProviderSource'
 
+  # Resolves passphrases of mutual TLS client keys (MutualTlsClient).
+  Sritterkh\OidcAuthentication\Environment\Typo3KeyProvider:
+    public: true
+
   Sritterkh\OidcAuthentication\Environment\Typo3Cache:
     arguments:
       $cache: '@cache.oidcauthentication'

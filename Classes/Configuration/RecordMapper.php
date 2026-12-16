@@ -43,6 +43,25 @@ final class RecordMapper
             $settings['max_clock_skew'] = $int('max_clock_skew');
         }
 
+        // Sender-constrained tokens and signed requests (RFC 9449, RFC 8705, RFC 9101).
+        $extensions = [];
+        if ($int('request_objects') === 1) {
+            // Signed with the client key; needed explicitly when the certificate authenticates the client.
+            $extensions['jar'] = isset($authentication['key'])
+                ? array_filter(['key' => $authentication['key'], 'key_passphrase' => $authentication['key_passphrase'] ?? null], static fn(?string $value): bool => $value !== null)
+                : [];
+        }
+        if (\in_array($string('dpop'), ['required', 'optional'], true)) {
+            $extensions['dpop'] = ['required' => $string('dpop') === 'required'];
+        }
+        if ($string('tls_client_certificate') !== '' || $string('tls_client_key') !== '') {
+            $extensions['mtls'] = array_filter([
+                'certificate' => $string('tls_client_certificate'),
+                'key' => $string('tls_client_key'),
+                'passphrase' => $string('tls_client_key_passphrase') !== '' ? self::secretReference($string('tls_client_key_passphrase')) : null,
+            ], static fn(?string $value): bool => $value !== null);
+        }
+
         $openIdConnect = [
             'fetch_userinfo' => $int('fetch_userinfo') === 1,
             'offline_access_requires_consent' => $int('offline_access_requires_consent') === 1,
@@ -75,6 +94,9 @@ final class RecordMapper
             ],
             'backend' => ['required_acr' => $list('be_required_acr')],
         ];
+        if ($extensions !== []) {
+            $config['extensions'] = $extensions;
+        }
         if (\in_array($string('account_actions'), ['0', '1'], true)) {
             $config['account_actions'] = $string('account_actions') === '1';
         }

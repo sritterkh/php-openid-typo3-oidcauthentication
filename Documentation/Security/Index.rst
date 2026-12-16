@@ -17,8 +17,11 @@ Protocol
     signature with the provider's keys (automatic key rotation), allowed
     algorithms, `typ`, `iss`, `aud`, `azp`, `exp`, `iat`, `nbf`, `nonce`,
     `auth_time`, `acr`, `at_hash`
-*   Security profiles (baseline, OAuth 2.1) whose strictest requirements win;
-    a provider that cannot meet them is refused with a clear error
+*   Security profiles (baseline, OAuth 2.1, FAPI 2.0) whose strictest
+    requirements win; a provider that cannot meet them is refused with a clear
+    error
+*   Optional signed request objects (JAR) and sender-constrained tokens with
+    DPoP or mutual TLS; the FAPI 2.0 profile requires them
 
 ..  _security-typo3:
 

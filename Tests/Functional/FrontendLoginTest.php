@@ -7,6 +7,9 @@ namespace Sritterkh\OidcAuthentication\Tests\Functional;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Jwk\JwkSet;
+use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
 use Sritterkh\OidcAuthentication\Authentication\OidcAuthenticationService;
 use Sritterkh\OidcAuthentication\Authentication\ProvideLoginRequestToken;
@@ -175,6 +178,42 @@ final class FrontendLoginTest extends FunctionalTestCase
 
         parse_str((string) parse_url($authorizationUrl, \PHP_URL_QUERY), $query);
         self::assertSame(['client_id', 'request_uri'], array_keys($query), 'the browser only sees the request URI');
+    }
+
+    /**
+     * A provider record from the backend module with the FAPI 2.0 profile: private_key_jwt, PAR with a signed
+     * request object and DPoP-bound tokens.
+     */
+    #[Test]
+    public function providerRecordsCanUseFapiWithRequestObjectsAndDpop(): void
+    {
+        $key = new WebTokenKeyGenerator()->generateSigningKey(SignatureAlgorithm::ES256, 'typo3-fapi');
+        $this->provider->registerClient('typo3-fapi', null, [self::BASE . '/_oidcauthentication/fapi/callback'], new JwkSet($key)->toPublic());
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_oidcauthentication_provider')->insert('tx_oidcauthentication_provider', [
+            'pid' => 0,
+            'identifier' => 'fapi',
+            'title' => 'FAPI',
+            'contexts' => 'frontend',
+            'issuer' => 'https://op.test',
+            'client_id' => 'typo3-fapi',
+            'authentication_method' => 'private_key_jwt',
+            'client_key' => (string) json_encode($key->toArray()),
+            'scopes' => 'profile email',
+            'profiles' => 'fapi2-security',
+            'pushed_authorization_requests' => 1,
+            'request_objects' => 1,
+            'dpop' => 'required',
+            'fe_storage_pid' => 2,
+        ]);
+        $this->writeSiteConfiguration(['fapi']);
+
+        $response = $this->login('fapi', '/');
+
+        self::assertSame(303, $response->getStatusCode(), (string) $response->getBody());
+        self::assertCount(1, $this->rows('fe_users'));
+        self::assertSame('ES256', $this->provider->requestObjects[0]['header']['alg'] ?? null, 'the pushed request was a signed request object');
+        self::assertArrayHasKey('dpop_jkt', $this->provider->requestObjects[0]['claims']);
+        self::assertNotEmpty(array_filter($this->provider->dpopProofs, static fn(array $claims): bool => ($claims['htm'] ?? null) === 'POST'), 'the token request carried a DPoP proof');
     }
 
     #[Test]

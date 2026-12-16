@@ -113,6 +113,8 @@ return [
                 'items' => [
                     ['label' => $ll . '.authentication_method.auto', 'value' => 'auto'],
                     ['label' => 'private_key_jwt', 'value' => 'private_key_jwt'],
+                    ['label' => 'tls_client_auth', 'value' => 'tls_client_auth'],
+                    ['label' => 'self_signed_tls_client_auth', 'value' => 'self_signed_tls_client_auth'],
                     ['label' => 'client_secret_jwt', 'value' => 'client_secret_jwt'],
                     ['label' => 'client_secret_basic', 'value' => 'client_secret_basic'],
                     ['label' => 'client_secret_post', 'value' => 'client_secret_post'],
@@ -146,6 +148,7 @@ return [
                 'type' => 'select',
                 'renderType' => 'selectCheckBox',
                 'items' => [
+                    ['label' => $ll . '.profiles.fapi2_security', 'value' => 'fapi2-security'],
                     ['label' => $ll . '.profiles.oauth21', 'value' => 'oauth21'],
                     ['label' => $ll . '.profiles.legacy', 'value' => 'legacy'],
                 ],
@@ -167,6 +170,38 @@ return [
                     ['EdDSA', 'PS256', 'ES256', 'PS384', 'ES384', 'PS512', 'ES512', 'RS256', 'RS384', 'RS512'],
                 ),
             ],
+        ],
+        'request_objects' => [
+            'label' => $ll . '.request_objects',
+            'description' => $ll . '.request_objects.description',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle', 'default' => 0],
+        ],
+        'dpop' => [
+            'label' => $ll . '.dpop',
+            'description' => $ll . '.dpop.description',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.dpop.off', 'value' => ''],
+                    ['label' => $ll . '.dpop.required', 'value' => 'required'],
+                    ['label' => $ll . '.dpop.optional', 'value' => 'optional'],
+                ],
+                'default' => '',
+            ],
+        ],
+        'tls_client_certificate' => [
+            'label' => $ll . '.tls_client_certificate',
+            'description' => $ll . '.tls_client_certificate.description',
+            'config' => ['type' => 'input', 'size' => 60, 'max' => 1024, 'eval' => 'trim', 'placeholder' => '/var/www/keys/typo3-client.crt'],
+        ],
+        'tls_client_key' => [
+            'label' => $ll . '.tls_client_key',
+            'config' => ['type' => 'input', 'size' => 60, 'max' => 1024, 'eval' => 'trim', 'placeholder' => '/var/www/keys/typo3-client.key'],
+        ],
+        'tls_client_key_passphrase' => [
+            'label' => $ll . '.tls_client_key_passphrase',
+            'config' => ['type' => 'password', 'hashed' => false, 'size' => 40, 'autocomplete' => false],
         ],
         'max_clock_skew' => [
             'label' => $ll . '.max_clock_skew',
@@ -241,7 +276,8 @@ return [
             'showitem' => '
                 --div--;' . $ll . '.tab.general, provider_type, title, identifier, contexts, button_label, hidden,
                 --div--;' . $ll . '.tab.connection, issuer, discovery_mode, client_id, authentication_method, client_secret, client_key, client_key_passphrase, scopes,
-                --div--;' . $ll . '.tab.security, profiles, pushed_authorization_requests, token_signing_algorithms, max_clock_skew, be_required_acr,
+                --div--;' . $ll . '.tab.security, profiles, pushed_authorization_requests, request_objects, dpop, token_signing_algorithms, max_clock_skew, be_required_acr,
+                --div--;' . $ll . '.tab.mtls, tls_client_certificate, tls_client_key, tls_client_key_passphrase,
                 --div--;' . $ll . '.tab.openid_connect, fetch_userinfo, offline_access_requires_consent, default_max_age, account_actions,
                 --div--;' . $ll . '.tab.users, provisioning_mode, link_by_verified_email, fe_storage_pid, fe_groups, be_groups, claim_mapping, group_mapping, group_sync,
             ',

@@ -8,6 +8,9 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Added
 
+- Provider records and YAML providers: FAPI 2.0 Security Profile, signed request objects (JAR), DPoP-bound tokens
+  (required or optional) and mutual TLS with a client certificate (tab "Mutual TLS"; `tls_client_auth` and
+  `self_signed_tls_client_auth`), using TYPO3's HTTP client and settings.
 - Extension skeleton for TYPO3 13 LTS and 14.
 - Provider configuration from records (table `tx_oidcauthentication_provider`, admin-only, root level) and from YAML
   (`config/system/oidcauthentication.yaml`), merged by `ProviderRepository`; invalid providers are reported without affecting
