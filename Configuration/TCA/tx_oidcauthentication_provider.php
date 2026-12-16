@@ -47,6 +47,7 @@ return [
                     ['label' => 'Microsoft Entra ID', 'value' => 'entra_id'],
                     ['label' => 'Active Directory Federation Services (AD FS)', 'value' => 'adfs'],
                     ['label' => 'Google', 'value' => 'google'],
+                    ['label' => 'Auth0', 'value' => 'auth0'],
                 ],
                 'default' => 'generic',
             ],

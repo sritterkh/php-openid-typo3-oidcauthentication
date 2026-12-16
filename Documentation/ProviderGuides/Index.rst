@@ -106,6 +106,21 @@ restrict access with the provisioning mode `link`, or check the `hd` claim
 (hosted domain) in a group mapping rule. Observe Google's branding guidelines
 for login buttons.
 
+..  _provider-guides-auth0:
+
+Auth0
+=====
+
+#.  In the Auth0 dashboard, create an application of type
+    :guilabel:`Regular Web Application` and add the redirect URIs shown in the
+    TYPO3 module as allowed callback URLs (and the post-logout redirect URI as
+    allowed logout URL).
+#.  In TYPO3, choose the preset :guilabel:`Auth0` and enter the issuer
+    :samp:`https://{tenant}.{region}.auth0.com/` (with the trailing slash, or
+    your custom domain), the client ID and the client secret. For
+    `private_key_jwt`, register the public key shown in the module under
+    :guilabel:`Credentials`.
+
 ..  _provider-guides-other:
 
 Other OpenID Providers

@@ -18,7 +18,7 @@ $icons = [
         'source' => 'EXT:oidcauthentication/Resources/Public/Icons/provider.svg',
     ],
 ];
-foreach (['bare_id', 'keycloak', 'entra_id', 'adfs', 'google', 'generic'] as $type) {
+foreach (['bare_id', 'keycloak', 'entra_id', 'adfs', 'google', 'auth0', 'generic'] as $type) {
     $icons['oidcauthentication-provider-' . $type] = [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:oidcauthentication/Resources/Public/Icons/Providers/' . $type . '.svg',

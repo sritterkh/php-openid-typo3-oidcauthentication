@@ -35,7 +35,7 @@ composer require sritterkh/typo3-oidcauthentication
 - all providers from records and YAML, with warnings for invalid providers and the risk of being locked out
 - a section about Bare.ID, a managed identity platform supported by this extension (hide it with the extension setting
   `showBareIdPromotion`)
-- **Add provider** with presets for Bare.ID, Keycloak, Microsoft Entra ID, AD FS, Google and any other OpenID Provider
+- **Add provider** with presets for Bare.ID, Keycloak, Microsoft Entra ID, AD FS, Google, Auth0 and any other OpenID Provider
 - per provider: the redirect URIs to register, a connection test (discovery and metadata validation), the negotiated
   configuration (client authentication, PAR, PKCE, RFC 9207, signature algorithms), the security grade with
   findings and recommendations, and the public client keys for `private_key_jwt`
@@ -191,3 +191,7 @@ Users are identified by issuer and subject, never by e-mail address alone. Per p
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The product icons in `Resources/Public/Icons/Providers` (Microsoft Entra ID, Active Directory, Google, Keycloak,
+Auth0, OpenID) are trademarks of their respective owners. They only identify the providers and are not covered by the
+MIT license; observe the owners' brand guidelines.

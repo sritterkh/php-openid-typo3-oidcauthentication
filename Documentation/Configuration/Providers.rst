@@ -49,8 +49,8 @@ General
     :type: string
     :default: generic
 
-    The product: `generic`, `bare_id`, `keycloak`, `entra_id`, `adfs` or
-    `google`. Selects the icon and enables product features such as
+    The product: `generic`, `bare_id`, `keycloak`, `entra_id`, `adfs`,
+    `google` or `auth0`. Selects the icon and enables product features such as
     :ref:`account actions <developer-account-actions>`.
 
 ..  confval:: title

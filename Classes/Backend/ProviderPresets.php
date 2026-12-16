@@ -55,6 +55,13 @@ final class ProviderPresets
                 'https://developers.google.com/identity/openid-connect/openid-connect',
             ),
             new ProviderPreset(
+                ProviderType::Auth0,
+                'Auth0',
+                ['provider_type' => 'auth0', 'identifier' => 'auth0', 'title' => 'Auth0', 'button_label' => 'Sign in', 'scopes' => 'profile email'],
+                'https://<tenant>.<region>.auth0.com/',
+                'https://auth0.com/docs/authenticate/protocols/openid-connect-protocol',
+            ),
+            new ProviderPreset(
                 ProviderType::Generic,
                 'OpenID Connect',
                 ['provider_type' => 'generic', 'scopes' => 'profile email'],

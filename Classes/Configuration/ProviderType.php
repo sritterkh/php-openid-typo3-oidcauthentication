@@ -16,6 +16,7 @@ enum ProviderType: string
     case EntraId = 'entra_id';
     case Adfs = 'adfs';
     case Google = 'google';
+    case Auth0 = 'auth0';
 
     /**
      * Keycloak's application-initiated actions ("kc_action"): password change, second factors, profile, … started

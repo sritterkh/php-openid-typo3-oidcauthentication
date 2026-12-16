@@ -90,7 +90,7 @@ final class BackendModuleTest extends FunctionalTestCase
         self::assertStringNotContainsString('Risk of being locked out', $html);
 
         $html = $this->page($module['new']);
-        foreach (['bare_id', 'keycloak', 'entra_id', 'adfs', 'google', 'generic'] as $preset) {
+        foreach (['bare_id', 'keycloak', 'entra_id', 'adfs', 'google', 'auth0', 'generic'] as $preset) {
             self::assertStringContainsString('data-oidcauthentication-preset="' . $preset . '"', $html);
         }
         self::assertStringContainsString('oidcauthentication-preset-featured', $html);
