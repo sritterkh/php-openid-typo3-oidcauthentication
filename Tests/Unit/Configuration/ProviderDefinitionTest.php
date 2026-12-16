@@ -10,12 +10,15 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Exception\ProfileViolationException;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
 use Sritterkh\OidcAuthentication\Configuration\LoginContext;
 use Sritterkh\OidcAuthentication\Configuration\ProviderDefinition;
 use Sritterkh\OidcAuthentication\Configuration\ProviderType;
 use Sritterkh\OidcAuthentication\Configuration\ProvisioningMode;
 use Sritterkh\OidcAuthentication\Configuration\ProvisioningOptions;
+use Sritterkh\OidcAuthentication\Environment\Typo3RequestObjectPublisher;
+use Sritterkh\OidcAuthentication\Http\RequestObjects;
 
 #[CoversClass(ProviderDefinition::class)]
 #[CoversClass(ProvisioningOptions::class)]
@@ -122,6 +125,21 @@ final class ProviderDefinitionTest extends TestCase
         self::assertTrue($configuration->hasExtension('mtls'));
         self::assertContains('fapi2-security', $configuration->policy->profiles);
         self::assertTrue($configuration->policy->requirePushedAuthorizationRequests());
+    }
+
+    #[Test]
+    public function requestObjectsCanBePassedByReference(): void
+    {
+        $config = ['issuer' => 'https://id.example.com', 'client' => ['id' => 'c', 'authentication' => ['method' => 'client_secret_basic', 'secret' => 'plain:a-secret-with-more-than-32-bytes-0123']]];
+        $byReference = ProviderDefinition::fromArray('r', $config + ['extensions' => ['jar' => ['by_reference' => true]]], ProviderDefinition::SOURCE_YAML);
+        $byValue = ProviderDefinition::fromArray('v', $config + ['extensions' => ['jar' => []]], ProviderDefinition::SOURCE_YAML);
+
+        self::assertTrue($byReference->passesRequestObjectsByReference());
+        self::assertFalse($byValue->passesRequestObjectsByReference());
+        $jar = array_values(array_filter($byReference->relyingPartyConfiguration('https://www.example.com/_oidcauthentication/r/callback')->client->extensions, static fn($e): bool => $e instanceof Jar))[0] ?? null;
+        self::assertInstanceOf(Jar::class, $jar);
+        self::assertInstanceOf(Typo3RequestObjectPublisher::class, $jar->publisher);
+        self::assertSame('https://www.example.com/_oidcauthentication/r/request-object?id=', RequestObjects::baseUrl('https://www.example.com/_oidcauthentication/r/callback'));
     }
 
     #[Test]

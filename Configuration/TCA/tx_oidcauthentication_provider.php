@@ -175,7 +175,16 @@ return [
         'request_objects' => [
             'label' => $ll . '.request_objects',
             'description' => $ll . '.request_objects.description',
-            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle', 'default' => 0],
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.request_objects.off', 'value' => 0],
+                    ['label' => $ll . '.request_objects.by_value', 'value' => 1],
+                    ['label' => $ll . '.request_objects.by_reference', 'value' => 2],
+                ],
+                'default' => 0,
+            ],
         ],
         'dpop' => [
             'label' => $ll . '.dpop',

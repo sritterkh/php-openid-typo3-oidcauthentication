@@ -228,7 +228,7 @@
                 <source>Signed request objects (JAR)</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.request_objects.description">
-                <source>The authorization request is signed with the client key or secret (RFC 9101); with PAR it is pushed to the provider.</source>
+                <source>The authorization request is signed with the client key or secret (RFC 9101). With pushed authorization requests it is pushed to the provider; by reference, the provider fetches it from TYPO3 (register the request URI shown in the module if the provider requires it).</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.dpop">
                 <source>Sender-constrained tokens with DPoP</source>
@@ -259,6 +259,15 @@
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.tab.mtls">
                 <source>Mutual TLS</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.request_objects.off">
+                <source>Off</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.request_objects.by_value">
+                <source>Signed (pushed with PAR, otherwise in the URL)</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.request_objects.by_reference">
+                <source>Signed, by reference (the provider fetches it from TYPO3)</source>
             </trans-unit>
         </body>
     </file>

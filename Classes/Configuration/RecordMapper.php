@@ -45,11 +45,14 @@ final class RecordMapper
 
         // Sender-constrained tokens and signed requests (RFC 9449, RFC 8705, RFC 9101).
         $extensions = [];
-        if ($int('request_objects') === 1) {
+        if (\in_array($int('request_objects'), [1, 2], true)) {
             // Signed with the client key; needed explicitly when the certificate authenticates the client.
             $extensions['jar'] = isset($authentication['key'])
                 ? array_filter(['key' => $authentication['key'], 'key_passphrase' => $authentication['key_passphrase'] ?? null], static fn(?string $value): bool => $value !== null)
                 : [];
+            if ($int('request_objects') === 2) {
+                $extensions['jar']['by_reference'] = true;
+            }
         }
         if (\in_array($string('dpop'), ['required', 'optional'], true)) {
             $extensions['dpop'] = ['required' => $string('dpop') === 'required'];

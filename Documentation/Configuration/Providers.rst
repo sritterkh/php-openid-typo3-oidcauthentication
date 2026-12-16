@@ -199,14 +199,19 @@ Security
     Signed request objects (RFC 9101): the authorization request is signed with
     the client key (or the client secret) and, with pushed authorization
     requests, pushed to the provider. Options: `key` and `key_passphrase` for a
-    separate signing key (needed with `tls_client_auth`), `algorithm`. Backend
-    module: :guilabel:`Signed request objects (JAR)`; the client key of the
-    record is used.
+    separate signing key (needed with `tls_client_auth`), `algorithm`, and
+    `by_reference: true`: without pushed authorization requests, the provider
+    fetches the request object from TYPO3 at
+    :samp:`…/{provider}/request-object?id=…` next to the callback (frontend and
+    backend). Register this request URI prefix (shown in the module as
+    `request_uris`) if the provider requires it. Backend module:
+    :guilabel:`Signed request objects (JAR)`; the client key of the record is
+    used.
 
     ..  code-block:: yaml
 
         extensions:
-          jar: {}
+          jar: { by_reference: true }
 
 ..  confval:: extensions.dpop
     :name: provider-extensions-dpop

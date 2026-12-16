@@ -11,6 +11,8 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 - Provider records and YAML providers: FAPI 2.0 Security Profile, signed request objects (JAR), DPoP-bound tokens
   (required or optional) and mutual TLS with a client certificate (tab "Mutual TLS"; `tls_client_auth` and
   `self_signed_tls_client_auth`), using TYPO3's HTTP client and settings.
+- Request objects by reference (`extensions.jar.by_reference`, record option "by reference"): the provider fetches them
+  from `…/{provider}/request-object?id=…` in the frontend and backend; the module shows the request URI to register.
 - Provider type and preset Auth0; product icons for Microsoft Entra ID, AD FS, Google, Keycloak, Auth0 and OpenID
   Connect (generic) instead of monograms.
 - Extension skeleton for TYPO3 13 LTS and 14.

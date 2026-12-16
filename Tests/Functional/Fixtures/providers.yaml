@@ -79,3 +79,11 @@ providers:
     contexts: [backend]
     issuer: https://op.test
     client: { id: typo3 }
+  byreference:
+    issuer: https://op.test
+    contexts: [frontend, backend]
+    client:
+      id: typo3
+      authentication: { method: client_secret_basic, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    extensions:
+      jar: { by_reference: true }

@@ -9,6 +9,7 @@ use Sritterkh\OidcAuthentication\Configuration\LoginContext;
 use Sritterkh\OidcAuthentication\Configuration\ProviderDefinition;
 use Sritterkh\OidcAuthentication\Http\FrontendLoginEndpoint;
 use Sritterkh\OidcAuthentication\Http\FrontendPaths;
+use Sritterkh\OidcAuthentication\Http\RequestObjects;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Routing\BackendEntryPointResolver;
 use TYPO3\CMS\Core\Site\SiteFinder;
@@ -43,6 +44,9 @@ final class RedirectUris
                 foreach (['callback' => 'redirect_uri', 'logged-out' => 'post_logout_redirect_uri', 'backchannel-logout' => 'backchannel_logout_uri', 'frontchannel-logout' => 'frontchannel_logout_uri'] as $action => $kind) {
                     $uris[] = ['context' => LoginContext::Frontend->value, 'label' => $site->getIdentifier(), 'uri' => $this->paths->url($siteRequest, $site, $provider, $action), 'kind' => $kind];
                 }
+                if ($provider->passesRequestObjectsByReference()) {
+                    $uris[] = ['context' => LoginContext::Frontend->value, 'label' => $site->getIdentifier(), 'uri' => RequestObjects::baseUrl($this->paths->redirectUri($siteRequest, $site, $provider)), 'kind' => 'request_uris'];
+                }
             }
         }
 
@@ -51,6 +55,9 @@ final class RedirectUris
             if ($hostRequest !== null) {
                 foreach (['callback' => 'redirect_uri', 'backchannel-logout' => 'backchannel_logout_uri', 'frontchannel-logout' => 'frontchannel_logout_uri'] as $action => $kind) {
                     $uris[] = ['context' => LoginContext::Backend->value, 'label' => 'Backend', 'uri' => (string) $this->entryPoint->getUriFromRequest($hostRequest, '/oidcauthentication/' . $provider->identifier . '/' . $action), 'kind' => $kind];
+                }
+                if ($provider->passesRequestObjectsByReference()) {
+                    $uris[] = ['context' => LoginContext::Backend->value, 'label' => 'Backend', 'uri' => RequestObjects::baseUrl((string) $this->entryPoint->getUriFromRequest($hostRequest, '/oidcauthentication/' . $provider->identifier . '/callback')), 'kind' => 'request_uris'];
                 }
             }
         }

@@ -216,6 +216,52 @@ final class FrontendLoginTest extends FunctionalTestCase
         self::assertNotEmpty(array_filter($this->provider->dpopProofs, static fn(array $claims): bool => ($claims['htm'] ?? null) === 'POST'), 'the token request carried a DPoP proof');
     }
 
+    /**
+     * RFC 9101, section 5.2: without PAR, the provider fetches the signed request object from TYPO3.
+     */
+    #[Test]
+    public function requestObjectsArePassedByReference(): void
+    {
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_oidcauthentication_provider')->insert('tx_oidcauthentication_provider', [
+            'pid' => 0,
+            'identifier' => 'byref',
+            'title' => 'By reference',
+            'contexts' => 'frontend',
+            'issuer' => 'https://op.test',
+            'client_id' => 'typo3',
+            'authentication_method' => 'client_secret_basic',
+            'client_secret' => 'a-client-secret-with-at-least-32-bytes!',
+            'scopes' => 'profile email',
+            'pushed_authorization_requests' => 0,
+            'request_objects' => 2,
+            'fe_storage_pid' => 2,
+        ]);
+        $this->provider->registerClient('typo3', 'a-client-secret-with-at-least-32-bytes!', [self::BASE . '/_oidcauthentication/byref/callback'])
+            ->requireSignedRequestObjects()
+            ->withMetadata(['pushed_authorization_request_endpoint' => null]);
+        $fetched = [];
+        $this->provider->fetchRequestObjectsWith(function (string $uri) use (&$fetched): ?string {
+            $fetched[] = $uri;
+            $response = $this->request($uri);
+
+            return $response->getStatusCode() === 200 && $response->getHeaderLine('Content-Type') === 'application/oauth-authz-req+jwt' ? (string) $response->getBody() : null;
+        });
+        $this->writeSiteConfiguration(['byref']);
+
+        [$authorizationUrl, $cookie] = $this->startLogin('byref', '/');
+        parse_str((string) parse_url($authorizationUrl, \PHP_URL_QUERY), $query);
+        $requestUri = $query['request_uri'] ?? null;
+        self::assertIsString($requestUri);
+        self::assertStringStartsWith(self::BASE . '/_oidcauthentication/byref/request-object?id=', $requestUri);
+        $response = $this->request($this->provider->authorize($authorizationUrl, 'alice'), $cookie);
+
+        self::assertSame(303, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame([$requestUri], $fetched);
+        self::assertSame('HS256', $this->provider->requestObjects[0]['header']['alg'] ?? null, 'signed with the client secret');
+        self::assertCount(1, $this->rows('fe_users'));
+        self::assertSame(404, $this->request(self::BASE . '/_oidcauthentication/byref/request-object?id=unknown')->getStatusCode());
+    }
+
     #[Test]
     public function verifiedEmailsLinkExistingUsersOnlyWhenEnabled(): void
     {

@@ -33,7 +33,7 @@ use TYPO3\CMS\Core\Routing\BackendEntryPointResolver;
  */
 final class BackendLoginEndpoint implements MiddlewareInterface
 {
-    public const PATH_PATTERN = '#^/oidcauthentication/(?<provider>[a-z0-9][a-z0-9_-]{0,63})/(?<action>login|callback|backchannel-logout|frontchannel-logout)$#';
+    public const PATH_PATTERN = '#^/oidcauthentication/(?<provider>[a-z0-9][a-z0-9_-]{0,63})/(?<action>login|callback|backchannel-logout|frontchannel-logout|request-object)$#';
 
     public function __construct(
         private readonly ProviderRepository $providers,
@@ -42,6 +42,7 @@ final class BackendLoginEndpoint implements MiddlewareInterface
         private readonly UriBuilder $uriBuilder,
         private readonly FlowStarter $flows,
         private readonly LogoutChannels $logoutChannels,
+        private readonly RequestObjects $requestObjects,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -55,6 +56,10 @@ final class BackendLoginEndpoint implements MiddlewareInterface
         $provider = $this->providers->find($match['provider']);
         if ($provider === null || !$provider->enabled || !$provider->supports(LoginContext::Backend)) {
             return new HtmlResponse('The login provider is not available.', 404);
+        }
+
+        if ($match['action'] === RequestObjects::ACTION) {
+            return $this->requestObjects->serve($request);
         }
 
         $redirectUri = $this->redirectUri($request, $provider);

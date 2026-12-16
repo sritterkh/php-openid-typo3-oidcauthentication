@@ -7,8 +7,10 @@ namespace Sritterkh\OidcAuthentication\Configuration;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Exception\ProfileViolationException;
 use Sritterkh\OAuth\Extension\ExtensionRegistry;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Mtls\Mtls;
 use Sritterkh\OidcAuthentication\Environment\MutualTlsClient;
+use Sritterkh\OidcAuthentication\Environment\Typo3RequestObjectPublisher;
 use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 
 /**
@@ -133,15 +135,33 @@ final class ProviderDefinition
             $config['openid_connect'] = $options;
         }
 
-        return RelyingPartyConfiguration::fromArray('oidcauthentication-' . $this->identifier, $config, extensions: self::extensions());
+        return RelyingPartyConfiguration::fromArray('oidcauthentication-' . $this->identifier, $config, extensions: self::extensions($redirectUri));
     }
 
     /**
-     * The built-in extensions ("jar", "dpop") plus mutual TLS with TYPO3's HTTP settings.
+     * Whether request objects are passed by reference, so the provider fetches them from TYPO3.
      */
-    private static function extensions(): ExtensionRegistry
+    public function passesRequestObjectsByReference(): bool
+    {
+        $extensions = \is_array($this->protocol['extensions'] ?? null) ? $this->protocol['extensions'] : [];
+
+        return \is_array($extensions['jar'] ?? null) && ($extensions['jar']['by_reference'] ?? false) === true;
+    }
+
+    /**
+     * The built-in extensions plus request objects by reference ({"jar": {"by_reference": true}}) served by TYPO3 and
+     * mutual TLS with TYPO3's HTTP client.
+     */
+    private static function extensions(?string $redirectUri): ExtensionRegistry
     {
         $registry = new ExtensionRegistry();
+        $registry->register(Jar::KEY, static function (array $options) use ($redirectUri): Jar {
+            $byReference = ($options['by_reference'] ?? false) === true;
+            unset($options['by_reference']);
+            $jar = Jar::fromArray($options);
+
+            return $byReference ? Jar::byReference(new Typo3RequestObjectPublisher($redirectUri), $jar->key, $jar->algorithm) : $jar;
+        });
         $registry->register(Mtls::KEY, static fn(array $options): Mtls => Mtls::withClient(MutualTlsClient::fromOptions($options)));
 
         return $registry;

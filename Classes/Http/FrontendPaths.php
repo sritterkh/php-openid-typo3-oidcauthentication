@@ -19,7 +19,7 @@ final class FrontendPaths
 {
     public const DEFAULT_SEGMENT = '_oidcauthentication';
     public const SEGMENT_PATTERN = '/^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$/';
-    public const ACTIONS = ['login', 'callback', 'initiate', 'action', 'stepup', 'logout', 'logged-out', 'backchannel-logout', 'frontchannel-logout'];
+    public const ACTIONS = ['login', 'callback', 'initiate', 'action', 'stepup', 'logout', 'logged-out', 'backchannel-logout', 'frontchannel-logout', 'request-object'];
 
     public function __construct(
         private readonly ExtensionConfiguration $configuration,

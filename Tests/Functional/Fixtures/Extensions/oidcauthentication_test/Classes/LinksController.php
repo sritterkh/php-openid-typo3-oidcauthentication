@@ -49,6 +49,7 @@ final class LinksController
             'new' => (string) $this->uriBuilder->buildUriFromRoute('oidcauthentication_providers.new'),
             'show' => (string) $this->uriBuilder->buildUriFromRoute('oidcauthentication_providers.show', ['provider' => 'company']),
             'broken' => (string) $this->uriBuilder->buildUriFromRoute('oidcauthentication_providers.show', ['provider' => 'broken']),
+            'byReference' => (string) $this->uriBuilder->buildUriFromRoute('oidcauthentication_providers.show', ['provider' => 'byreference']),
         ];
     }
 }

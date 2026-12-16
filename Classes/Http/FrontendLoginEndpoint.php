@@ -40,6 +40,7 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
         private readonly FrontendPaths $paths,
         private readonly FlowStarter $flows,
         private readonly LogoutChannels $logoutChannels,
+        private readonly RequestObjects $requestObjects,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
     ) {}
@@ -48,7 +49,7 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
     {
         $site = $request->getAttribute('site');
         $match = $site instanceof Site ? $this->paths->match($request->getUri()->getPath(), $site) : null;
-        if ($match === null || !\in_array($match['action'], ['login', 'callback', 'initiate', 'logged-out', 'backchannel-logout', 'frontchannel-logout'], true)) {
+        if ($match === null || !\in_array($match['action'], ['login', 'callback', 'initiate', 'logged-out', 'backchannel-logout', 'frontchannel-logout', RequestObjects::ACTION], true)) {
             return $handler->handle($request);
         }
         \assert($site instanceof Site);
@@ -56,6 +57,10 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
         $provider = $this->providers->find($match['provider']);
         if ($provider === null || !self::isAvailable($provider, $site)) {
             return self::notFound($request);
+        }
+
+        if ($match['action'] === RequestObjects::ACTION) {
+            return $this->requestObjects->serve($request);
         }
 
         $redirectUri = $this->paths->redirectUri($request, $site, $provider);

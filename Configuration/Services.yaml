@@ -29,6 +29,10 @@ services:
   Sritterkh\OidcAuthentication\Environment\Typo3KeyProvider:
     public: true
 
+  # Looked up by Typo3RequestObjectPublisher when a request object is published by reference.
+  Sritterkh\OidcAuthentication\Http\RequestObjects:
+    public: true
+
   Sritterkh\OidcAuthentication\Environment\Typo3Cache:
     arguments:
       $cache: '@cache.oidcauthentication'

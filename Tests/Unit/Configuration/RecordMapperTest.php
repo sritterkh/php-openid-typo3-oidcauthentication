@@ -120,6 +120,8 @@ final class RecordMapperTest extends TestCase
         $withKey = RecordMapper::toConfig(['request_objects' => 1, 'client_key' => 'file:///keys/typo3.pem', 'client_key_passphrase' => 'env://PASS']);
         self::assertSame(['jar' => ['key' => 'file:///keys/typo3.pem', 'key_passphrase' => 'env://PASS']], $withKey['extensions']);
 
+        self::assertSame(['jar' => ['by_reference' => true]], RecordMapper::toConfig(['request_objects' => 2])['extensions']);
+
         $optional = RecordMapper::toConfig(['dpop' => 'optional', 'tls_client_certificate' => '/keys/client.crt']);
         self::assertSame(['dpop' => ['required' => false], 'mtls' => ['certificate' => '/keys/client.crt', 'key' => '']], $optional['extensions']);
         self::assertArrayNotHasKey('extensions', RecordMapper::toConfig(['dpop' => 'unknown']));

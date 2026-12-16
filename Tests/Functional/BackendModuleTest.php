@@ -104,6 +104,10 @@ final class BackendModuleTest extends FunctionalTestCase
         self::assertStringContainsString('id="oidcauthentication-negotiated"', $html);
         self::assertStringContainsString('id="oidcauthentication-findings"', $html);
 
+        $html = $this->page($module['byReference']);
+        self::assertStringContainsString('<tr data-kind="request_uris">', $html);
+        self::assertStringContainsString('<code>' . self::BASE . '/typo3/oidcauthentication/byreference/request-object?id=</code>', $html);
+
         $html = $this->page($module['broken']);
         self::assertStringContainsString('id="oidcauthentication-connection-error"', $html);
     }
