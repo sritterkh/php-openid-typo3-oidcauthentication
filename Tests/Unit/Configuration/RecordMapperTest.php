@@ -136,6 +136,7 @@ final class RecordMapperTest extends TestCase
     public function securityExtensionsAreMapped(): void
     {
         $config = RecordMapper::toConfig([
+            'authentication_method' => 'tls_client_auth',
             'request_objects' => 1,
             'dpop' => 'required',
             'tls_client_certificate' => '/keys/client.crt',
@@ -155,7 +156,10 @@ final class RecordMapperTest extends TestCase
         self::assertSame(['jar' => ['by_reference' => true]], RecordMapper::toConfig(['request_objects' => 2])['extensions']);
 
         $optional = RecordMapper::toConfig(['dpop' => 'optional', 'tls_client_certificate' => '/keys/client.crt']);
-        self::assertSame(['dpop' => ['required' => false], 'mtls' => ['certificate' => '/keys/client.crt', 'key' => '']], $optional['extensions']);
+        self::assertSame(['dpop' => ['required' => false]], $optional['extensions'], 'a certificate hidden in the form has no effect');
+
+        $bound = RecordMapper::toConfig(['authentication_method' => 'private_key_jwt', 'dpop' => 'mtls', 'tls_client_certificate' => '/keys/client.crt', 'tls_client_key' => '/keys/client.key']);
+        self::assertSame(['mtls' => ['certificate' => '/keys/client.crt', 'key' => '/keys/client.key']], $bound['extensions'], 'certificate-bound tokens without certificate authentication');
         self::assertArrayNotHasKey('extensions', RecordMapper::toConfig(['dpop' => 'unknown']));
     }
 

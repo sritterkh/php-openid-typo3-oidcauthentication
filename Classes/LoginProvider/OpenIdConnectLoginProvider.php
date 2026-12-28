@@ -38,6 +38,7 @@ final class OpenIdConnectLoginProvider implements LoginProviderInterface
             $buttons[] = [
                 'identifier' => $provider->identifier,
                 'label' => $provider->buttonLabel,
+                'type' => $provider->type->value,
                 'url' => (string) $this->entryPoint->getUriFromRequest($request, '/oidcauthentication/' . $provider->identifier . '/login'),
             ];
         }

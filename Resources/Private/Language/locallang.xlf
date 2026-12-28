@@ -78,6 +78,12 @@
             <trans-unit id="login.error.access_denied" resname="login.error.access_denied">
                 <source>Your account at the login provider does not have access here. Please contact the site administrator if you need access.</source>
             </trans-unit>
+            <trans-unit id="login.intro" resname="login.intro">
+                <source>Sign in with your account:</source>
+            </trans-unit>
+            <trans-unit id="account.signedIn" resname="account.signedIn">
+                <source>You are signed in.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -4,6 +4,16 @@ declare(strict_types=1);
 
 $ll = 'LLL:EXT:oidcauthentication/Resources/Private/Language/locallang_db.xlf:tx_oidcauthentication_provider';
 
+// Credential fields are only shown for the authentication methods that use them (RecordMapper applies the same rules,
+// so values left in hidden fields have no effect).
+$usesSecret = 'FIELD:authentication_method:IN:auto,client_secret_basic,client_secret_post,client_secret_jwt';
+$usesKey = ['OR' => [
+    'FIELD:authentication_method:IN:auto,private_key_jwt',
+    // With a certificate as client authentication, signed request objects are signed with the client key.
+    'AND' => ['FIELD:authentication_method:IN:tls_client_auth,self_signed_tls_client_auth', 'FIELD:request_objects:>:0'],
+]];
+$usesCertificate = ['OR' => ['FIELD:authentication_method:IN:tls_client_auth,self_signed_tls_client_auth', 'FIELD:dpop:=:mtls']];
+
 // The user mapping of one context: at most one record, whose type (context) is set by the field it belongs to. The
 // provider is offered in the contexts it has a mapping for.
 $mapping = static fn(string $context): array => [
@@ -110,6 +120,7 @@ return [
             'config' => ['type' => 'input', 'size' => 40, 'max' => 255, 'required' => true, 'eval' => 'trim'],
         ],
         'authentication_method' => [
+            'onChange' => 'reload',
             'label' => $ll . '.authentication_method',
             'description' => $ll . '.authentication_method.description',
             'config' => [
@@ -129,16 +140,19 @@ return [
             ],
         ],
         'client_secret' => [
+            'displayCond' => $usesSecret,
             'label' => $ll . '.client_secret',
             'description' => $ll . '.client_secret.description',
             'config' => ['type' => 'password', 'hashed' => false, 'size' => 40, 'autocomplete' => false],
         ],
         'client_key' => [
+            'displayCond' => $usesKey,
             'label' => $ll . '.client_key',
             'description' => $ll . '.client_key.description',
             'config' => ['type' => 'input', 'size' => 60, 'max' => 1024, 'eval' => 'trim', 'placeholder' => 'file:///var/www/keys/typo3-client.pem'],
         ],
         'client_key_passphrase' => [
+            'displayCond' => $usesKey,
             'label' => $ll . '.client_key_passphrase',
             'config' => ['type' => 'password', 'hashed' => false, 'size' => 40, 'autocomplete' => false],
         ],
@@ -177,6 +191,7 @@ return [
             ],
         ],
         'request_objects' => [
+            'onChange' => 'reload',
             'label' => $ll . '.request_objects',
             'description' => $ll . '.request_objects.description',
             'config' => [
@@ -191,6 +206,7 @@ return [
             ],
         ],
         'dpop' => [
+            'onChange' => 'reload',
             'label' => $ll . '.dpop',
             'description' => $ll . '.dpop.description',
             'config' => [
@@ -200,20 +216,24 @@ return [
                     ['label' => $ll . '.dpop.off', 'value' => ''],
                     ['label' => $ll . '.dpop.required', 'value' => 'required'],
                     ['label' => $ll . '.dpop.optional', 'value' => 'optional'],
+                    ['label' => $ll . '.dpop.mtls', 'value' => 'mtls'],
                 ],
                 'default' => '',
             ],
         ],
         'tls_client_certificate' => [
+            'displayCond' => $usesCertificate,
             'label' => $ll . '.tls_client_certificate',
             'description' => $ll . '.tls_client_certificate.description',
             'config' => ['type' => 'input', 'size' => 60, 'max' => 1024, 'eval' => 'trim', 'placeholder' => '/var/www/keys/typo3-client.crt'],
         ],
         'tls_client_key' => [
+            'displayCond' => $usesCertificate,
             'label' => $ll . '.tls_client_key',
             'config' => ['type' => 'input', 'size' => 60, 'max' => 1024, 'eval' => 'trim', 'placeholder' => '/var/www/keys/typo3-client.key'],
         ],
         'tls_client_key_passphrase' => [
+            'displayCond' => $usesCertificate,
             'label' => $ll . '.tls_client_key_passphrase',
             'config' => ['type' => 'password', 'hashed' => false, 'size' => 40, 'autocomplete' => false],
         ],
@@ -245,13 +265,16 @@ return [
             'config' => $mapping('backend'),
         ],
     ],
+    'palettes' => [
+        'authentication' => ['showitem' => 'authentication_method, --linebreak--, client_secret, --linebreak--, client_key, --linebreak--, client_key_passphrase'],
+        'mtls' => ['showitem' => 'tls_client_certificate, --linebreak--, tls_client_key, --linebreak--, tls_client_key_passphrase'],
+    ],
     'types' => [
         '0' => [
             'showitem' => '
                 --div--;' . $ll . '.tab.general, provider_type, title, identifier, button_label, hidden,
-                --div--;' . $ll . '.tab.connection, issuer, discovery_mode, client_id, authentication_method, client_secret, client_key, client_key_passphrase, scopes,
+                --div--;' . $ll . '.tab.connection, issuer, discovery_mode, client_id, --palette--;' . $ll . '.palette.authentication;authentication, --palette--;' . $ll . '.palette.mtls;mtls, scopes,
                 --div--;' . $ll . '.tab.security, profiles, pushed_authorization_requests, request_objects, dpop, token_signing_algorithms, max_clock_skew,
-                --div--;' . $ll . '.tab.mtls, tls_client_certificate, tls_client_key, tls_client_key_passphrase,
                 --div--;' . $ll . '.tab.openid_connect, fetch_userinfo, offline_access_requires_consent, default_max_age, account_actions,
                 --div--;' . $ll . '.tab.users, frontend_mapping, backend_mapping,
             ',

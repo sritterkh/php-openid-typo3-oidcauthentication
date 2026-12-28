@@ -1,4 +1,28 @@
-/* The login layout always renders a submit button for its form; OpenID Connect logins use the provider buttons. */
+/*
+ * The login layout always renders a submit button for its form; OpenID Connect logins use the provider buttons.
+ * "!important" is needed against the "d-grid" utility class of the section, which is "!important" itself.
+ */
 .typo3-login-form:has(.oidcauthentication-login) #t3-login-submit-section {
-    display: none;
+    display: none !important;
+}
+
+.oidcauthentication-login-intro {
+    margin-bottom: .75rem;
+    color: var(--typo3-text-color-variant, #555);
+    text-align: center;
+}
+
+.oidcauthentication-login-providers {
+    display: grid;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.oidcauthentication-login-provider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    min-height: 2.75rem;
+    font-weight: 600;
 }

@@ -8,6 +8,7 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Fixed
 
+- The backend login screen showed TYPO3's own login button next to the provider buttons (TYPO3 14).
 - The backend module failed for editors with German as backend language: the German labels were not well-formed XML.
   A unit test now checks every language file and that every label has a German translation.
 - Redirects after failed frontend logins and after account actions (e.g. a Keycloak required action) no longer end on
@@ -16,6 +17,11 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Changed
 
+- Provider records show the client secret, the client key and the client certificate only for the authentication
+  methods that use them; values left in hidden fields have no effect. Tokens can be bound to the client certificate
+  without certificate authentication ("Sender-constrained tokens": mutual TLS).
+- Login templates: provider logos on the buttons, messages as notices, a stylesheet for the content element that
+  follows the site's colors (custom properties `--oidcauthentication-*`), and BEM classes.
 - Frontend and backend users are configured separately (`provisioning.frontend`, `provisioning.backend`): mode,
   linking by e-mail address, groups, field and group mapping, group synchronisation. Shared values below
   `provisioning` remain defaults for both. Provider records have one user mapping per context instead of the fields in

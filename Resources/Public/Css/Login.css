@@ -1,0 +1,121 @@
+/*
+ * Content element "Login with OpenID Connect". Adjust the custom properties to match the site, e.g.
+ * .oidcauthentication-login { --oidcauthentication-accent: #0a5; --oidcauthentication-radius: 0; }
+ */
+.oidcauthentication-login {
+    /* Derived from the text color of the site, so the element fits light and dark themes alike. */
+    --oidcauthentication-muted: color-mix(in srgb, currentColor 72%, transparent);
+    --oidcauthentication-surface: transparent;
+    --oidcauthentication-border: color-mix(in srgb, currentColor 28%, transparent);
+    --oidcauthentication-hover: color-mix(in srgb, currentColor 7%, transparent);
+    --oidcauthentication-accent: currentColor;
+    --oidcauthentication-radius: .5rem;
+    --oidcauthentication-error-text: #82071e;
+    --oidcauthentication-error-surface: #ffebe9;
+    --oidcauthentication-success-text: #0a3622;
+    --oidcauthentication-success-surface: #dafbe1;
+
+    max-width: 26rem;
+}
+
+.oidcauthentication-login__title {
+    margin: 0 0 .5rem;
+}
+
+.oidcauthentication-login__intro {
+    margin: 0 0 1rem;
+    color: var(--oidcauthentication-muted);
+}
+
+.oidcauthentication-login__providers,
+.oidcauthentication-login__actions {
+    display: grid;
+    gap: .5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.oidcauthentication-login .oidcauthentication-login__button,
+.oidcauthentication-login .oidcauthentication-login__action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--oidcauthentication-border);
+    border-radius: var(--oidcauthentication-radius);
+    background: var(--oidcauthentication-surface);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.oidcauthentication-login .oidcauthentication-login__button:hover,
+.oidcauthentication-login .oidcauthentication-login__action:hover {
+    border-color: var(--oidcauthentication-accent);
+    background: var(--oidcauthentication-hover);
+}
+
+.oidcauthentication-login .oidcauthentication-login__button:focus-visible,
+.oidcauthentication-login .oidcauthentication-login__action:focus-visible {
+    outline: 3px solid var(--oidcauthentication-accent);
+    outline-offset: 2px;
+}
+
+.oidcauthentication-login .oidcauthentication-login__action {
+    justify-content: flex-start;
+    font-weight: 500;
+}
+
+.oidcauthentication-login .oidcauthentication-login__button--secondary {
+    width: auto;
+    display: inline-flex;
+    color: var(--oidcauthentication-muted);
+}
+
+.oidcauthentication-login__icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.oidcauthentication-login__message {
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border-radius: var(--oidcauthentication-radius);
+}
+
+.oidcauthentication-login__message-title {
+    display: block;
+    margin-bottom: .25rem;
+}
+
+.oidcauthentication-login__message--error {
+    background: var(--oidcauthentication-error-surface);
+    color: var(--oidcauthentication-error-text);
+}
+
+.oidcauthentication-login__message--success {
+    background: var(--oidcauthentication-success-surface);
+    color: var(--oidcauthentication-success-text);
+}
+
+.oidcauthentication-login__message--cancelled {
+    background: var(--oidcauthentication-hover);
+    color: var(--oidcauthentication-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oidcauthentication-login .oidcauthentication-login__button,
+    .oidcauthentication-login .oidcauthentication-login__action {
+        transition: none;
+    }
+}

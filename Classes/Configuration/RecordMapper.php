@@ -59,7 +59,9 @@ final class RecordMapper
         if (\in_array($string('dpop'), ['required', 'optional'], true)) {
             $extensions['dpop'] = ['required' => $string('dpop') === 'required'];
         }
-        if ($string('tls_client_certificate') !== '' || $string('tls_client_key') !== '') {
+        // Only where the form shows the certificate fields: as client authentication or for certificate-bound tokens.
+        $usesCertificate = \in_array($authentication['method'], ['tls_client_auth', 'self_signed_tls_client_auth'], true) || $string('dpop') === 'mtls';
+        if ($usesCertificate && ($string('tls_client_certificate') !== '' || $string('tls_client_key') !== '')) {
             $extensions['mtls'] = array_filter([
                 'certificate' => $string('tls_client_certificate'),
                 'key' => $string('tls_client_key'),

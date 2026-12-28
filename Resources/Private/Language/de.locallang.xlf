@@ -103,6 +103,14 @@
                 <source>Your account at the login provider does not have access here. Please contact the site administrator if you need access.</source>
                 <target>Ihr Konto beim Login-Anbieter hat hier keinen Zugang. Wenden Sie sich an die Administration der Website, wenn Sie Zugang benötigen.</target>
             </trans-unit>
+            <trans-unit id="login.intro" resname="login.intro">
+                <source>Sign in with your account:</source>
+                <target>Melden Sie sich mit Ihrem Konto an:</target>
+            </trans-unit>
+            <trans-unit id="account.signedIn" resname="account.signedIn">
+                <source>You are signed in.</source>
+                <target>Sie sind angemeldet.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

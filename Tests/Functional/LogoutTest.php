@@ -81,14 +81,14 @@ final class LogoutTest extends FunctionalTestCase
     public function logoutEndsTheSessionHereAndAtTheProvider(): void
     {
         $session = $this->frontendLogin();
-        self::assertStringContainsString('class="oidcauthentication-logout"', $this->page($session));
+        self::assertStringContainsString('data-oidcauthentication-logout="1"', $this->page($session));
 
         $response = $this->frontend('/_oidcauthentication/company/logout?return_url=/bye', $session);
         self::assertSame(303, $response->getStatusCode());
         self::assertStringStartsWith('https://op.test/logout?client_id=typo3&post_logout_redirect_uri=' . rawurlencode(self::BASE . '/_oidcauthentication/company/logged-out'), $response->getHeaderLine('Location'));
         self::assertStringContainsString('id_token_hint=', $response->getHeaderLine('Location'));
         self::assertSame(1, preg_match('/oidcauthentication_logout=([^;]+)/', $response->getHeaderLine('Set-Cookie'), $cookie));
-        self::assertStringNotContainsString('class="oidcauthentication-logout"', $this->page($session), 'the local session has ended');
+        self::assertStringNotContainsString('data-oidcauthentication-logout="1"', $this->page($session), 'the local session has ended');
 
         $return = $this->provider->endSession($response->getHeaderLine('Location'));
         self::assertIsString($return);
@@ -117,7 +117,7 @@ final class LogoutTest extends FunctionalTestCase
 
         $response = $this->frontend('/', $session);
         self::assertSame(303, $response->getStatusCode(), 'the guard ends the revoked session');
-        self::assertStringNotContainsString('class="oidcauthentication-logout"', $this->page($session));
+        self::assertStringNotContainsString('data-oidcauthentication-logout="1"', $this->page($session));
         self::assertSame([], $this->rows(SessionRegistry::TABLE));
     }
 
@@ -129,7 +129,7 @@ final class LogoutTest extends FunctionalTestCase
         $response = $this->frontend('/_oidcauthentication/company/backchannel-logout', [], ['logout_token' => $this->provider->logoutToken('other-client', 'alice')]);
         self::assertSame(400, $response->getStatusCode());
         self::assertStringContainsString('invalid_request', (string) $response->getBody());
-        self::assertStringContainsString('class="oidcauthentication-logout"', $this->page($session));
+        self::assertStringContainsString('data-oidcauthentication-logout="1"', $this->page($session));
     }
 
     #[Test]
@@ -138,12 +138,12 @@ final class LogoutTest extends FunctionalTestCase
         $session = $this->frontendLogin();
 
         self::assertSame(400, $this->frontend('/_oidcauthentication/company/frontchannel-logout?iss=' . rawurlencode('https://other.test') . '&sid=sid-alice')->getStatusCode());
-        self::assertStringContainsString('class="oidcauthentication-logout"', $this->page($session));
+        self::assertStringContainsString('data-oidcauthentication-logout="1"', $this->page($session));
 
         $response = $this->frontend('/_oidcauthentication/company/frontchannel-logout?iss=' . rawurlencode('https://op.test') . '&sid=sid-alice');
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('no-cache, no-store', $response->getHeaderLine('Cache-Control'));
-        self::assertStringNotContainsString('class="oidcauthentication-logout"', $this->page($session));
+        self::assertStringNotContainsString('data-oidcauthentication-logout="1"', $this->page($session));
     }
 
     #[Test]

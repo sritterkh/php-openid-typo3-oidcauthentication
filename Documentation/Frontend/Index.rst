@@ -73,10 +73,27 @@ by the provider's session ID or the user's subject; the table
 Content element
 ===============
 
-The content element :guilabel:`Login with OpenID Connect` shows a button per
-provider. Signed-in users see the account actions of their provider (if
-supported) and a logout link. Override the template with the site setting
+The content element :guilabel:`Login with OpenID Connect` shows a button with
+the logo per provider, and messages after failed logins or account actions.
+Signed-in users see the account actions of their provider (if supported) and a
+logout button. Override the template with the site setting
 :confval:`oidcauthentication.frontend.templateRootPath <site-templaterootpath>`.
+
+The template includes a small stylesheet
+(:file:`EXT:oidcauthentication/Resources/Public/Css/Login.css`). Its colors
+derive from the text color of the site, so it fits light and dark themes; the
+custom properties `--oidcauthentication-*` adjust it:
+
+..  code-block:: css
+
+    .oidcauthentication-login {
+        --oidcauthentication-accent: #0a5;
+        --oidcauthentication-radius: 0;
+    }
+
+To style the element completely yourself, remove the line with
+`<f:asset.css identifier="oidcauthentication-login" … />` from your template.
+The markup uses the classes `oidcauthentication-login__*` (BEM).
 
 ..  _frontend-view-helpers:
 

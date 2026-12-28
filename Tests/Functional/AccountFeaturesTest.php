@@ -125,7 +125,7 @@ final class AccountFeaturesTest extends FunctionalTestCase
     {
         $html = (string) $this->frontend('/')->getBody();
         self::assertStringContainsString('data-oidcauthentication-provider="company"', $html);
-        self::assertStringContainsString('oidcauthentication-login-button-keycloak', $html);
+        self::assertStringContainsString('oidcauthentication-login__button--keycloak', $html);
         self::assertStringContainsString('href="' . self::BASE . '/_oidcauthentication/kc/login?return_url=' . rawurlencode(self::BASE . '/') . '"', $html);
         self::assertStringContainsString('class="vh-login" href="' . self::BASE . '/_oidcauthentication/company/login?return_url=%2Faccount"', $html);
         self::assertStringContainsString('<span class="vh-satisfied">no</span>', $html);

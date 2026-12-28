@@ -1,34 +1,63 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<div class="oidcauthentication-login" id="c{data.uid}">
-    <f:if condition="{data.header}"><h2>{data.header}</h2></f:if>
+<f:comment>
+    Content element "Login with OpenID Connect". Override it with the site setting
+    "oidcauthentication.frontend.templateRootPath". The stylesheet below is optional: remove the line to style the
+    element yourself, or adjust its custom properties (--oidcauthentication-*).
+</f:comment>
+<f:asset.css identifier="oidcauthentication-login" href="EXT:oidcauthentication/Resources/Public/Css/Login.css" />
+<f:variable name="ll" value="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:" />
+
+<section class="oidcauthentication-login" id="c{data.uid}" aria-labelledby="c{data.uid}-title">
+    <f:if condition="{data.header}">
+        <h2 class="oidcauthentication-login__title" id="c{data.uid}-title">{data.header}</h2>
+    </f:if>
 
     <f:if condition="{error}">
-        <p class="oidcauthentication-login-error" role="alert">
-            <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.{error}" default="{f:translate(key: 'LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.error.default')}" />
-        </p>
+        <div class="oidcauthentication-login__message oidcauthentication-login__message--error" role="alert">
+            <strong class="oidcauthentication-login__message-title"><f:translate key="{ll}login.error.title" /></strong>
+            <f:translate key="{ll}login.error.{error}" default="{f:translate(key: '{ll}login.error.default')}" />
+        </div>
     </f:if>
     <f:if condition="{actionStatus}">
-        <p class="oidcauthentication-action-status oidcauthentication-action-status-{actionStatus}" role="status">
-            <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:account.status.{actionStatus}" />
-        </p>
+        <div class="oidcauthentication-login__message oidcauthentication-login__message--{actionStatus}" role="status">
+            <f:translate key="{ll}account.status.{actionStatus}" />
+        </div>
     </f:if>
 
     <f:if condition="{loggedIn}">
         <f:then>
-            <ul class="oidcauthentication-account-actions">
-                <f:for each="{actions}" as="action">
-                    <li><a href="{action.url}" data-oidcauthentication-action="{action.name}"><f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:account.action.{action.label}" /></a></li>
-                </f:for>
-                <li><a href="{logoutUrl}" class="oidcauthentication-logout"><f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:account.logout" /></a></li>
-            </ul>
+            <p class="oidcauthentication-login__intro"><f:translate key="{ll}account.signedIn" /></p>
+            <f:if condition="{actions}">
+                <ul class="oidcauthentication-login__actions">
+                    <f:for each="{actions}" as="action">
+                        <li>
+                            <a href="{action.url}" class="oidcauthentication-login__action" data-oidcauthentication-action="{action.name}">
+                                <f:translate key="{ll}account.action.{action.label}" />
+                            </a>
+                        </li>
+                    </f:for>
+                </ul>
+            </f:if>
+            <a href="{logoutUrl}" class="oidcauthentication-login__button oidcauthentication-login__button--secondary" data-oidcauthentication-logout="1">
+                <f:translate key="{ll}account.logout" />
+            </a>
         </f:then>
-        <f:else>
-            <ul class="oidcauthentication-login-providers">
+        <f:else if="{providers}">
+            <p class="oidcauthentication-login__intro"><f:translate key="{ll}login.intro" /></p>
+            <ul class="oidcauthentication-login__providers">
                 <f:for each="{providers}" as="provider">
-                    <li><a href="{provider.url}" class="oidcauthentication-login-button oidcauthentication-login-button-{provider.type}" data-oidcauthentication-provider="{provider.identifier}">{provider.label}</a></li>
+                    <li>
+                        <a href="{provider.url}" class="oidcauthentication-login__button oidcauthentication-login__button--{provider.type}" data-oidcauthentication-provider="{provider.identifier}">
+                            <img class="oidcauthentication-login__icon" src="{f:uri.resource(path: 'EXT:oidcauthentication/Resources/Public/Icons/Providers/{provider.type}.svg')}" alt="" width="20" height="20" />
+                            <span>{provider.label}</span>
+                        </a>
+                    </li>
                 </f:for>
             </ul>
         </f:else>
+        <f:else>
+            <p class="oidcauthentication-login__intro"><f:translate key="{ll}login.noProviders" /></p>
+        </f:else>
     </f:if>
-</div>
+</section>
 </html>

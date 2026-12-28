@@ -306,25 +306,17 @@
                 <source>The authorization request is signed with the client key or secret (RFC 9101). With pushed authorization requests it is pushed to the provider; by reference, the provider fetches it from TYPO3 (register the request URI shown in the module if the provider requires it).</source>
                 <target>Der Authorization Request wird mit dem Client-Schlüssel oder -Secret signiert (RFC 9101). Mit Pushed Authorization Requests wird er an den Provider übertragen; per Referenz holt der Provider ihn bei TYPO3 ab (die im Modul angezeigte Request-URI registrieren, falls der Provider das verlangt).</target>
             </trans-unit>
-            <trans-unit id="tx_oidcauthentication_provider.dpop">
-                <source>Sender-constrained tokens with DPoP</source>
-                <target>Gebundene Tokens mit DPoP</target>
-            </trans-unit>
-            <trans-unit id="tx_oidcauthentication_provider.dpop.description">
-                <source>Binds the tokens to a key of TYPO3 (RFC 9449), so stolen tokens are useless.</source>
-                <target>Bindet die Tokens an einen Schlüssel von TYPO3 (RFC 9449), sodass gestohlene Tokens nutzlos sind.</target>
-            </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.dpop.off">
                 <source>Off</source>
                 <target>Aus</target>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.dpop.required">
-                <source>Required (the provider must support DPoP)</source>
-                <target>Erforderlich (der Provider muss DPoP unterstützen)</target>
+                <source>DPoP, required (the provider must support it)</source>
+                <target>DPoP, erforderlich (der Anbieter muss es unterstützen)</target>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.dpop.optional">
-                <source>When the provider supports it</source>
-                <target>Wenn der Provider es unterstützt</target>
+                <source>DPoP, when the provider supports it</source>
+                <target>DPoP, wenn der Anbieter es unterstützt</target>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.tls_client_certificate">
                 <source>Client certificate (file path)</source>
@@ -341,10 +333,6 @@
             <trans-unit id="tx_oidcauthentication_provider.tls_client_key_passphrase">
                 <source>Passphrase of the private key</source>
                 <target>Passphrase des privaten Schlüssels</target>
-            </trans-unit>
-            <trans-unit id="tx_oidcauthentication_provider.tab.mtls">
-                <source>Mutual TLS</source>
-                <target>Mutual TLS</target>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.request_objects.off">
                 <source>Off</source>
@@ -493,6 +481,26 @@
             <trans-unit id="tx_oidcauthentication_provider.backend_mapping.new" resname="tx_oidcauthentication_provider.backend_mapping.new">
                 <source>Allow backend logins</source>
                 <target>Backend-Login erlauben</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.palette.authentication" resname="tx_oidcauthentication_provider.palette.authentication">
+                <source>Client authentication</source>
+                <target>Client-Authentifizierung</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.palette.mtls" resname="tx_oidcauthentication_provider.palette.mtls">
+                <source>Client certificate (mutual TLS)</source>
+                <target>Client-Zertifikat (Mutual TLS)</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.dpop" resname="tx_oidcauthentication_provider.dpop">
+                <source>Sender-constrained tokens</source>
+                <target>An den Absender gebundene Tokens</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.dpop.description" resname="tx_oidcauthentication_provider.dpop.description">
+                <source>Binds the tokens to TYPO3, so stolen tokens are useless: to a key of TYPO3 (DPoP, RFC 9449) or to the TLS client certificate (RFC 8705).</source>
+                <target>Bindet die Tokens an TYPO3, sodass gestohlene Tokens nutzlos sind: an einen Schlüssel von TYPO3 (DPoP, RFC 9449) oder an das TLS-Client-Zertifikat (RFC 8705).</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.dpop.mtls" resname="tx_oidcauthentication_provider.dpop.mtls">
+                <source>Mutual TLS (client certificate)</source>
+                <target>Mutual TLS (Client-Zertifikat)</target>
             </trans-unit>
         </body>
     </file>

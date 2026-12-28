@@ -21,11 +21,14 @@
 
     <f:if condition="{oidcauthenticationProviders}">
         <f:then>
-            <div class="d-grid gap-2 mb-2 oidcauthentication-login-providers">
+            <p class="oidcauthentication-login-intro">
+                <f:translate key="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang.xlf:login.intro" />
+            </p>
+            <div class="oidcauthentication-login-providers">
                 <f:for each="{oidcauthenticationProviders}" as="provider">
-                    <a class="btn btn-login" href="{provider.url}" data-oidcauthentication-provider="{provider.identifier}">
-                        <core:icon identifier="oidcauthentication-provider" size="small" />
-                        {provider.label}
+                    <a class="btn btn-default oidcauthentication-login-provider" href="{provider.url}" data-oidcauthentication-provider="{provider.identifier}">
+                        <core:icon identifier="oidcauthentication-provider-{provider.type}" size="medium" />
+                        <span>{provider.label}</span>
                     </a>
                 </f:for>
             </div>
