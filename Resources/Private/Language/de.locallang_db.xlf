@@ -502,6 +502,74 @@
                 <source>Mutual TLS (client certificate)</source>
                 <target>Mutual TLS (Client-Zertifikat)</target>
             </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity" resname="tx_oidcauthentication_identity">
+                <source>Single sign-on identity</source>
+                <target>Single-Sign-on-Identität</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.context" resname="tx_oidcauthentication_identity.context">
+                <source>Users</source>
+                <target>Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.context.frontend" resname="tx_oidcauthentication_identity.context.frontend">
+                <source>Frontend user</source>
+                <target>Frontend-Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.context.backend" resname="tx_oidcauthentication_identity.context.backend">
+                <source>Backend user</source>
+                <target>Backend-Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.provider" resname="tx_oidcauthentication_identity.provider">
+                <source>Provider</source>
+                <target>Anbieter</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.provider.description" resname="tx_oidcauthentication_identity.provider.description">
+                <source>The provider the identity belongs to. Its issuer is used if the field Issuer is empty.</source>
+                <target>Der Anbieter, zu dem die Identität gehört. Sein Issuer wird verwendet, wenn das Feld Issuer leer ist.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.issuer" resname="tx_oidcauthentication_identity.issuer">
+                <source>Issuer</source>
+                <target>Issuer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.issuer.description" resname="tx_oidcauthentication_identity.issuer.description">
+                <source>The issuer identifier of the provider ("iss" of the ID token). Empty: the issuer of the selected provider.</source>
+                <target>Der Issuer des Anbieters („iss“ des ID-Tokens). Leer: der Issuer des ausgewählten Anbieters.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.subject" resname="tx_oidcauthentication_identity.subject">
+                <source>Subject</source>
+                <target>Subject</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.subject.description" resname="tx_oidcauthentication_identity.subject.description">
+                <source>The user's ID at the provider ("sub" of the ID token), e.g. the user ID shown in the provider's administration. Whoever signs in with this identity uses this TYPO3 user.</source>
+                <target>Die ID des Benutzers beim Anbieter („sub“ des ID-Tokens), z. B. die Benutzer-ID in der Verwaltung des Anbieters. Wer sich mit dieser Identität anmeldet, verwendet diesen TYPO3-Benutzer.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.user_uid" resname="tx_oidcauthentication_identity.user_uid">
+                <source>User</source>
+                <target>Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.last_login" resname="tx_oidcauthentication_identity.last_login">
+                <source>Last login</source>
+                <target>Letzte Anmeldung</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.crdate" resname="tx_oidcauthentication_identity.crdate">
+                <source>Linked</source>
+                <target>Verknüpft</target>
+            </trans-unit>
+            <trans-unit id="tab.single_sign_on" resname="tab.single_sign_on">
+                <source>Single sign-on</source>
+                <target>Single Sign-on</target>
+            </trans-unit>
+            <trans-unit id="user.identities" resname="user.identities">
+                <source>Linked identities</source>
+                <target>Verknüpfte Identitäten</target>
+            </trans-unit>
+            <trans-unit id="user.identities.description" resname="user.identities.description">
+                <source>Identities at login providers that sign in as this user. They are linked at the first login; delete an identity to unlink it, or add one to link an existing account manually.</source>
+                <target>Identitäten bei Login-Anbietern, die sich als dieser Benutzer anmelden. Sie werden bei der ersten Anmeldung verknüpft; löschen Sie eine Identität, um sie zu trennen, oder fügen Sie eine hinzu, um ein bestehendes Konto manuell zu verknüpfen.</target>
+            </trans-unit>
+            <trans-unit id="user.identities.new" resname="user.identities.new">
+                <source>Link an identity</source>
+                <target>Identität verknüpfen</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

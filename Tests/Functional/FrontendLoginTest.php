@@ -13,6 +13,7 @@ use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
 use Sritterkh\OidcAuthentication\Authentication\OidcAuthenticationService;
 use Sritterkh\OidcAuthentication\Authentication\ProvideLoginRequestToken;
+use Sritterkh\OidcAuthentication\Hooks\IdentityRecords;
 use Sritterkh\OidcAuthentication\Http\CookieTransactionStore;
 use Sritterkh\OidcAuthentication\Http\FrontendLoginCompletion;
 use Sritterkh\OidcAuthentication\Http\FrontendLoginEndpoint;
@@ -24,6 +25,9 @@ use Sritterkh\OidcAuthentication\Provisioning\UserProvisioner;
 use Sritterkh\OidcAuthentication\Tests\Functional\Fixtures\Extensions\OidcauthenticationTest\TestProvider;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -37,6 +41,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[CoversClass(UserProvisioner::class)]
 #[CoversClass(IdentityRepository::class)]
 #[CoversClass(RecordValue::class)]
+#[CoversClass(IdentityRecords::class)]
 final class FrontendLoginTest extends FunctionalTestCase
 {
     private const BASE = 'https://website.test';
@@ -145,6 +150,61 @@ final class FrontendLoginTest extends FunctionalTestCase
         self::assertSame('/account?oidcauthentication_error=access_denied', $response->getHeaderLine('Location'));
         self::assertStringNotContainsString('fe_typo_user=', $response->getHeaderLine('Set-Cookie'));
         self::assertCount(1, $this->rows('fe_users'));
+    }
+
+    #[Test]
+    public function administratorsLinkAndUnlinkIdentitiesManually(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/Database/be_users.csv');
+        $this->setUpBackendUser(1);
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->create('default');
+        $connection = $this->get(ConnectionPool::class)->getConnectionForTable('fe_users');
+        $connection->insert('fe_users', ['pid' => 2, 'username' => 'existing', 'password' => 'x']);
+        $existing = (int) $connection->lastInsertId();
+        $connection->insert('fe_users', ['pid' => 2, 'username' => 'other', 'password' => 'x']);
+        $other = (int) $connection->lastInsertId();
+
+        // Link: as in the tab "Single sign-on" of the user record; the issuer comes from the provider.
+        $this->dataHandler([
+            'fe_users' => [$existing => ['tx_oidcauthentication_identities' => 'NEW1']],
+            IdentityRepository::TABLE => ['NEW1' => ['pid' => 2, 'provider' => 'company', 'subject' => 'alice']],
+        ]);
+        $identities = $this->rows(IdentityRepository::TABLE);
+        self::assertCount(1, $identities);
+        self::assertSame(['frontend', 'https://op.test', $existing], [$identities[0]['context'], $identities[0]['issuer'], RecordValue::int($identities[0], 'user_uid')]);
+
+        $this->login('company', '/');
+        self::assertCount(2, $this->rows('fe_users'), 'the login used the linked user');
+
+        // An identity belongs to one user only.
+        $errors = $this->dataHandler([
+            'fe_users' => [$other => ['tx_oidcauthentication_identities' => 'NEW2']],
+            IdentityRepository::TABLE => ['NEW2' => ['pid' => 2, 'issuer' => 'https://op.test', 'subject' => 'alice']],
+        ]);
+        self::assertNotSame([], $errors);
+        self::assertCount(1, $this->rows(IdentityRepository::TABLE));
+
+        // Unlink: the next login is a first login again.
+        $this->dataHandler([], [IdentityRepository::TABLE => [RecordValue::int($identities[0], 'uid') => ['delete' => 1]]]);
+        self::assertSame([], $this->rows(IdentityRepository::TABLE));
+        $this->login('company', '/');
+        self::assertCount(3, $this->rows('fe_users'));
+    }
+
+    /**
+     * @param array<string, array<int|string, array<string, mixed>>> $data
+     * @param array<string, array<int|string, array<string, mixed>>> $commands
+     *
+     * @return array<array-key, mixed> the error log
+     */
+    private function dataHandler(array $data, array $commands = []): array
+    {
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start($data, $commands);
+        $dataHandler->process_datamap();
+        $dataHandler->process_cmdmap();
+
+        return $dataHandler->errorLog;
     }
 
     #[Test]

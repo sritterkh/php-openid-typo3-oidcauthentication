@@ -377,6 +377,57 @@
             <trans-unit id="tx_oidcauthentication_provider.dpop.mtls" resname="tx_oidcauthentication_provider.dpop.mtls">
                 <source>Mutual TLS (client certificate)</source>
             </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity" resname="tx_oidcauthentication_identity">
+                <source>Single sign-on identity</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.context" resname="tx_oidcauthentication_identity.context">
+                <source>Users</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.context.frontend" resname="tx_oidcauthentication_identity.context.frontend">
+                <source>Frontend user</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.context.backend" resname="tx_oidcauthentication_identity.context.backend">
+                <source>Backend user</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.provider" resname="tx_oidcauthentication_identity.provider">
+                <source>Provider</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.provider.description" resname="tx_oidcauthentication_identity.provider.description">
+                <source>The provider the identity belongs to. Its issuer is used if the field Issuer is empty.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.issuer" resname="tx_oidcauthentication_identity.issuer">
+                <source>Issuer</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.issuer.description" resname="tx_oidcauthentication_identity.issuer.description">
+                <source>The issuer identifier of the provider ("iss" of the ID token). Empty: the issuer of the selected provider.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.subject" resname="tx_oidcauthentication_identity.subject">
+                <source>Subject</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.subject.description" resname="tx_oidcauthentication_identity.subject.description">
+                <source>The user's ID at the provider ("sub" of the ID token), e.g. the user ID shown in the provider's administration. Whoever signs in with this identity uses this TYPO3 user.</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.user_uid" resname="tx_oidcauthentication_identity.user_uid">
+                <source>User</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.last_login" resname="tx_oidcauthentication_identity.last_login">
+                <source>Last login</source>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_identity.crdate" resname="tx_oidcauthentication_identity.crdate">
+                <source>Linked</source>
+            </trans-unit>
+            <trans-unit id="tab.single_sign_on" resname="tab.single_sign_on">
+                <source>Single sign-on</source>
+            </trans-unit>
+            <trans-unit id="user.identities" resname="user.identities">
+                <source>Linked identities</source>
+            </trans-unit>
+            <trans-unit id="user.identities.description" resname="user.identities.description">
+                <source>Identities at login providers that sign in as this user. They are linked at the first login; delete an identity to unlink it, or add one to link an existing account manually.</source>
+            </trans-unit>
+            <trans-unit id="user.identities.new" resname="user.identities.new">
+                <source>Link an identity</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

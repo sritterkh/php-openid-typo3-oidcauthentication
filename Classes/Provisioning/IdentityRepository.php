@@ -69,7 +69,7 @@ final class IdentityRepository
     /**
      * Issuers can be long URLs; a hash keeps the unique index small and lookups exact.
      */
-    private static function hash(string $issuer, string $subject): string
+    public static function hash(string $issuer, string $subject): string
     {
         return hash('sha256', $issuer . "\n" . $subject);
     }

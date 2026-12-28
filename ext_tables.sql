@@ -49,7 +49,7 @@ CREATE TABLE tx_oidcauthentication_mapping (
     KEY parent (parent, deleted)
 );
 
--- Without TCA: links are managed by the extension, never edited as records.
+-- Links of provider identities to users (TCA: admin-only, inline in the user records).
 CREATE TABLE tx_oidcauthentication_identity (
     uid int(11) unsigned NOT NULL auto_increment,
     pid int(11) unsigned DEFAULT '0' NOT NULL,
@@ -66,6 +66,14 @@ CREATE TABLE tx_oidcauthentication_identity (
     PRIMARY KEY (uid),
     UNIQUE KEY identity (context, issuer_hash),
     KEY user (context, user_uid)
+);
+
+CREATE TABLE fe_users (
+    tx_oidcauthentication_identities int(11) unsigned DEFAULT '0' NOT NULL
+);
+
+CREATE TABLE be_users (
+    tx_oidcauthentication_identities int(11) unsigned DEFAULT '0' NOT NULL
 );
 
 CREATE TABLE be_groups (

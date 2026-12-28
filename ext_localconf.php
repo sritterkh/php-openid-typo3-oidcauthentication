@@ -59,3 +59,4 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['fluid']['namespaces']['oidcauthentication'] 
 
 // Encrypts secrets and inline keys of provider records on save.
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['oidcauthentication'] = Sritterkh\OidcAuthentication\Hooks\EncryptSecretsOnSave::class;
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['oidcauthentication-identities'] = Sritterkh\OidcAuthentication\Hooks\IdentityRecords::class;

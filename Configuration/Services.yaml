@@ -75,3 +75,10 @@ services:
   # Created by DataHandler through GeneralUtility::makeInstance().
   Sritterkh\OidcAuthentication\Hooks\EncryptSecretsOnSave:
     public: true
+
+  # Select items of TCA fields (itemsProcFunc) and DataHandler hooks are created with makeInstance().
+  Sritterkh\OidcAuthentication\Backend\ProviderItems:
+    public: true
+
+  Sritterkh\OidcAuthentication\Hooks\IdentityRecords:
+    public: true

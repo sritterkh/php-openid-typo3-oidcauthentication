@@ -33,6 +33,9 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Added
 
+- Linked identities are visible to administrators: tab "Single sign-on" of frontend and backend users and the table
+  "Single sign-on identity" in the List module. Identities can be unlinked (deleted) and linked manually (provider and
+  subject); an identity can only be linked to one user.
 - Access conditions per context (`provisioning.<context>.access`, field "Access conditions" of the user mapping): only
   users whose claims meet them (e.g. the group `editors`) may sign in to the frontend or the backend; others, linked
   users included, are refused with `access_denied`.

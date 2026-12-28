@@ -41,6 +41,28 @@ for frontend and backend users. At every login:
 Several providers can be linked to one TYPO3 user, e.g. after linking by
 e-mail address.
 
+..  _users-identities:
+
+Viewing and changing links
+--------------------------
+
+Administrators see the links of a user in the tab :guilabel:`Single sign-on`
+of the frontend or backend user record (:guilabel:`Linked identities`), with
+provider, issuer, subject, the time of linking and of the last login. All
+links are listed in the table :guilabel:`Single sign-on identity` of the
+:guilabel:`List` module on the root page.
+
+*   **Unlink:** delete the identity. The next login with it is a first login
+    again (a new user, linking by e-mail address or `user_not_linked`).
+*   **Link manually:** add an identity to the user record, select the provider
+    and enter the subject (`sub`) of the user at the provider; the issuer is
+    taken from the provider. An identity can only be linked to one user; the
+    record is not saved otherwise.
+
+..  warning::
+    Whoever signs in with a linked identity uses the TYPO3 user. Only
+    administrators can see and change links.
+
 ..  _users-creation:
 
 New users
