@@ -142,6 +142,22 @@ final class FrontendLoginTest extends FunctionalTestCase
         self::assertSame([], $this->rows('fe_users'));
     }
 
+    /**
+     * The parameters appended to return URLs are excluded from the cHash calculation; otherwise TYPO3 answers the
+     * redirect after a failed login or an account action with "page not found".
+     */
+    #[Test]
+    public function returnUrlsWithResultParametersAreNotRejectedForAMissingCacheHash(): void
+    {
+        foreach (['oidcauthentication_error=protocol.access_denied', 'oidcauthentication_action=UPDATE_PASSWORD&oidcauthentication_action_status=success'] as $query) {
+            $response = $this->request(self::BASE . '/?' . $query);
+
+            self::assertNotSame(404, $response->getStatusCode(), $query);
+            self::assertStringNotContainsString('cHash', (string) $response->getBody(), $query);
+        }
+        self::assertSame(404, $this->request(self::BASE . '/?unknown=1')->getStatusCode(), 'other parameters still need a cHash');
+    }
+
     #[Test]
     public function callbacksWithoutTheTransactionCookieAreRejected(): void
     {
@@ -377,7 +393,8 @@ final class FrontendLoginTest extends FunctionalTestCase
         file_put_contents($directory . '/config.yaml', \Symfony\Component\Yaml\Yaml::dump([
             'rootPageId' => 1,
             'base' => self::BASE . '/',
-            'dependencies' => ['oidcauthentication/frontend'],
+            // Includes "oidcauthentication/frontend" and renders pages, so redirect targets can be requested.
+            'dependencies' => ['oidcauthentication-test/page'],
             'settings' => ['oidcauthentication' => ['frontend' => ['providers' => $providers]]],
             'languages' => [['languageId' => 0, 'title' => 'English', 'locale' => 'en_US.UTF-8', 'base' => '/']],
         ], 10));

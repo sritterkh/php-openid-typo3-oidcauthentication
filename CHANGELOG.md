@@ -6,6 +6,12 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ## [Unreleased]
 
+### Fixed
+
+- Redirects after failed frontend logins and after account actions (e.g. a Keycloak required action) no longer end on
+  "page not found": `oidcauthentication_error`, `oidcauthentication_action` and `oidcauthentication_action_status`
+  are excluded from the cHash calculation.
+
 ### Added
 
 - Provider records and YAML providers: FAPI 2.0 Security Profile, signed request objects (JAR), DPoP-bound tokens

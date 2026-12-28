@@ -14,6 +14,15 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['oidcauthen
     'groups' => ['system'],
 ];
 
+// Parameters appended to return URLs (errors, results of account actions). Without a cHash, TYPO3 answers such
+// requests with "page not found"; the login content element that reads them is not cached (USER_INT).
+$GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'] = array_values(array_unique([
+    ...($GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'] ?? []),
+    'oidcauthentication_error',
+    'oidcauthentication_action',
+    'oidcauthentication_action_status',
+]));
+
 // Authenticates users whose OpenID Connect login was validated by an OIDC Authentication endpoint in the same request. The high
 // priority lets it answer before the password service; it ignores every request without such a validated login.
 TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addService(
