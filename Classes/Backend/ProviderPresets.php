@@ -7,8 +7,8 @@ namespace Sritterkh\OidcAuthentication\Backend;
 use Sritterkh\OidcAuthentication\Configuration\ProviderType;
 
 /**
- * The presets offered when adding a provider. Every preset uses secure defaults; the best protocol options are
- * negotiated from the provider's metadata at runtime.
+ * The presets offered when adding a provider, the most common products first. Every preset uses secure defaults; the
+ * best protocol options are negotiated from the provider's metadata at runtime.
  */
 final class ProviderPresets
 {
@@ -18,14 +18,6 @@ final class ProviderPresets
     public function all(): array
     {
         return [
-            new ProviderPreset(
-                ProviderType::BareId,
-                'Bare.ID',
-                ['provider_type' => 'bare_id', 'identifier' => 'bareid', 'title' => 'Bare.ID', 'button_label' => 'Sign in with Bare.ID', 'scopes' => 'profile email', 'contexts' => 'frontend,backend'],
-                'shown in the Bare.ID administration',
-                'https://www.bare.id',
-                featured: true,
-            ),
             new ProviderPreset(
                 ProviderType::Keycloak,
                 'Keycloak',
@@ -41,18 +33,18 @@ final class ProviderPresets
                 'https://learn.microsoft.com/entra/identity-platform/v2-protocols-oidc',
             ),
             new ProviderPreset(
-                ProviderType::Adfs,
-                'Active Directory Federation Services',
-                ['provider_type' => 'adfs', 'identifier' => 'adfs', 'title' => 'AD FS', 'button_label' => 'Sign in with your company account', 'scopes' => 'profile email'],
-                'https://<adfs-host>/adfs',
-                'https://learn.microsoft.com/windows-server/identity/ad-fs/development/ad-fs-openid-connect-oauth-concepts',
-            ),
-            new ProviderPreset(
                 ProviderType::Google,
                 'Google',
                 ['provider_type' => 'google', 'identifier' => 'google', 'title' => 'Google', 'button_label' => 'Sign in with Google', 'issuer' => 'https://accounts.google.com', 'scopes' => 'profile email'],
                 'https://accounts.google.com',
                 'https://developers.google.com/identity/openid-connect/openid-connect',
+            ),
+            new ProviderPreset(
+                ProviderType::Adfs,
+                'Active Directory Federation Services',
+                ['provider_type' => 'adfs', 'identifier' => 'adfs', 'title' => 'AD FS', 'button_label' => 'Sign in with your company account', 'scopes' => 'profile email'],
+                'https://<adfs-host>/adfs',
+                'https://learn.microsoft.com/windows-server/identity/ad-fs/development/ad-fs-openid-connect-oauth-concepts',
             ),
             new ProviderPreset(
                 ProviderType::Auth0,
@@ -67,6 +59,13 @@ final class ProviderPresets
                 ['provider_type' => 'generic', 'scopes' => 'profile email'],
                 'https://id.example.com',
                 'https://openid.net/specs/openid-connect-discovery-1_0.html',
+            ),
+            new ProviderPreset(
+                ProviderType::BareId,
+                'Bare.ID',
+                ['provider_type' => 'bare_id', 'identifier' => 'bareid', 'title' => 'Bare.ID', 'button_label' => 'Sign in with Bare.ID', 'scopes' => 'profile email', 'contexts' => 'frontend,backend'],
+                'shown in the Bare.ID administration',
+                'https://www.bare.id',
             ),
         ];
     }

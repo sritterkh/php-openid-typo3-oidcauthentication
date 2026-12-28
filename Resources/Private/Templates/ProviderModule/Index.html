@@ -4,10 +4,6 @@
     <f:variable name="ll" value="LLL:EXT:oidcauthentication/Resources/Private/Language/locallang_mod.xlf:" />
     <h1><f:translate key="{ll}module.title" /></h1>
 
-    <f:if condition="{showBareIdPromotion}">
-        <f:render partial="BareIdPromotion" arguments="{setupUrl: bareIdUrl}" />
-    </f:if>
-
     <f:if condition="{lockoutRisk}">
         <f:be.infobox title="{f:translate(key: '{ll}warning.lockout.title')}" state="2">
             <f:translate key="{ll}warning.lockout.text" />
@@ -64,5 +60,9 @@
         </f:else>
     </f:if>
     <p class="text-body-secondary"><f:translate key="{ll}list.yamlHint" /></p>
+
+    <f:if condition="{showBareIdPromotion}">
+        <f:render partial="BareIdPromotion" arguments="{setupUrl: bareIdUrl}" />
+    </f:if>
 </f:section>
 </html>

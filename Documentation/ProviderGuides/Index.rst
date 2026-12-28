@@ -14,27 +14,6 @@ result and a security grade.
     :local:
     :depth: 1
 
-..  _provider-guides-bare-id:
-
-Bare.ID
-=======
-
-`Bare.ID <https://www.bare.id>`__ is a managed identity platform built on
-Keycloak and operated in Germany.
-
-#.  In the Bare.ID administration, create an OpenID Connect client with
-    client authentication (confidential client) and the standard flow
-    (authorization code).
-#.  Enter the redirect URIs shown in the TYPO3 module as valid redirect URIs.
-#.  In TYPO3, choose the preset :guilabel:`Bare.ID` and enter the issuer URL
-    shown in the Bare.ID administration, the client ID and the client secret.
-
-Bare.ID supports pushed authorization requests, passkeys and security keys
-(`acr` values for :confval:`backend.required_acr
-<provider-backend-required-acr>` and :ref:`step-up <developer-step-up>`), and
-:ref:`account actions <developer-account-actions>` such as changing the
-password or adding a passkey from the website.
-
 ..  _provider-guides-keycloak:
 
 Keycloak
@@ -129,3 +108,24 @@ Other OpenID Providers
 Any provider supporting OpenID Connect Discovery works with the preset
 :guilabel:`OpenID Connect`. The connection test in the module shows whether
 the provider's metadata is valid and which options were negotiated.
+
+..  _provider-guides-bare-id:
+
+Bare.ID
+=======
+
+`Bare.ID <https://www.bare.id>`__ is a managed identity platform built on
+Keycloak and operated in Germany.
+
+#.  In the Bare.ID administration, create an OpenID Connect client with
+    client authentication (confidential client) and the standard flow
+    (authorization code).
+#.  Enter the redirect URIs shown in the TYPO3 module as valid redirect URIs.
+#.  In TYPO3, choose the preset :guilabel:`Bare.ID` and enter the issuer URL
+    shown in the Bare.ID administration, the client ID and the client secret.
+
+Bare.ID supports pushed authorization requests, passkeys and security keys
+(`acr` values for :confval:`backend.required_acr
+<provider-backend-required-acr>` and :ref:`step-up <developer-step-up>`), and
+:ref:`account actions <developer-account-actions>` such as changing the
+password or adding a passkey from the website.

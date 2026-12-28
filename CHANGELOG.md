@@ -8,9 +8,18 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Fixed
 
+- The backend module failed for editors with German as backend language: the German labels were not well-formed XML.
+  A unit test now checks every language file and that every label has a German translation.
 - Redirects after failed frontend logins and after account actions (e.g. a Keycloak required action) no longer end on
   "page not found": `oidcauthentication_error`, `oidcauthentication_action` and `oidcauthentication_action_status`
   are excluded from the cHash calculation.
+
+### Changed
+
+- Backend module: findings of the security assessment, ratings and all preset texts are translated (English, German);
+  presets and provider types list the most common products first (Keycloak, Microsoft Entra ID) and all alike; the
+  Bare.ID section is shown below the provider list.
+- New extension icon and a module icon in the style of the TYPO3 module icons; Bare.ID logo instead of the monogram.
 
 ### Added
 

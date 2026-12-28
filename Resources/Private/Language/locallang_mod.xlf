@@ -111,9 +111,6 @@
             <trans-unit id="new.text" resname="new.text">
                 <source>Choose a preset. The form is filled with secure defaults; the best options are negotiated from the provider’s metadata automatically.</source>
             </trans-unit>
-            <trans-unit id="new.featured" resname="new.featured">
-                <source>Recommended</source>
-            </trans-unit>
             <trans-unit id="new.issuer" resname="new.issuer">
                 <source>Issuer</source>
             </trans-unit>
@@ -197,6 +194,192 @@
             </trans-unit>
             <trans-unit id="negotiated.token_signing_algorithms" resname="negotiated.token_signing_algorithms">
                 <source>ID token signature algorithms</source>
+            </trans-unit>
+            <trans-unit id="preset.auth0.description" resname="preset.auth0.description">
+                <source>Auth0 by Okta, a hosted identity platform for customer and employee logins.</source>
+            </trans-unit>
+            <trans-unit id="preset.bare_id.issuer" resname="preset.bare_id.issuer">
+                <source>shown in the Bare.ID administration</source>
+            </trans-unit>
+            <trans-unit id="rating.excellent" resname="rating.excellent">
+                <source>excellent</source>
+            </trans-unit>
+            <trans-unit id="rating.good" resname="rating.good">
+                <source>good</source>
+            </trans-unit>
+            <trans-unit id="rating.acceptable" resname="rating.acceptable">
+                <source>acceptable</source>
+            </trans-unit>
+            <trans-unit id="rating.weak" resname="rating.weak">
+                <source>weak</source>
+            </trans-unit>
+            <trans-unit id="rating.insecure" resname="rating.insecure">
+                <source>insecure</source>
+            </trans-unit>
+            <trans-unit id="finding.server.unusable" resname="finding.server.unusable">
+                <source>The authorization server cannot be used: %s</source>
+            </trans-unit>
+            <trans-unit id="finding.server.unusable.recommendation" resname="finding.server.unusable.recommendation">
+                <source>Check the issuer and the server configuration.</source>
+            </trans-unit>
+            <trans-unit id="finding.profile.legacy" resname="finding.profile.legacy">
+                <source>The legacy profile disables current best practice (e.g. mandatory PKCE and TLS).</source>
+            </trans-unit>
+            <trans-unit id="finding.profile.legacy.recommendation" resname="finding.profile.legacy.recommendation">
+                <source>Use the baseline or a stricter profile once the authorization server supports it.</source>
+            </trans-unit>
+            <trans-unit id="finding.profile.strict" resname="finding.profile.strict">
+                <source>Strict security profiles are active (%s).</source>
+            </trans-unit>
+            <trans-unit id="finding.profile.baseline" resname="finding.profile.baseline">
+                <source>The baseline profile (OAuth 2.0 Security Best Current Practice) is active.</source>
+            </trans-unit>
+            <trans-unit id="finding.profile.baseline.recommendation" resname="finding.profile.baseline.recommendation">
+                <source>Consider the OAuth 2.1 profile or a stricter one such as FAPI 2.0 for sensitive applications.</source>
+            </trans-unit>
+            <trans-unit id="finding.transport.plain_http" resname="finding.transport.plain_http">
+                <source>"%s" does not use TLS.</source>
+            </trans-unit>
+            <trans-unit id="finding.transport.plain_http.recommendation" resname="finding.transport.plain_http.recommendation">
+                <source>Use https for all endpoints and redirect URIs.</source>
+            </trans-unit>
+            <trans-unit id="finding.transport.loopback_http" resname="finding.transport.loopback_http">
+                <source>Plain HTTP is used on loopback addresses, which is acceptable for local development only.</source>
+            </trans-unit>
+            <trans-unit id="finding.transport.loopback_http.recommendation" resname="finding.transport.loopback_http.recommendation">
+                <source>Use https for all non-local deployments.</source>
+            </trans-unit>
+            <trans-unit id="finding.transport.tls" resname="finding.transport.tls">
+                <source>All endpoints and redirect URIs use TLS.</source>
+            </trans-unit>
+            <trans-unit id="finding.pkce.disabled" resname="finding.pkce.disabled">
+                <source>PKCE is not used: authorization codes can be injected or stolen.</source>
+            </trans-unit>
+            <trans-unit id="finding.pkce.disabled.recommendation" resname="finding.pkce.disabled.recommendation">
+                <source>Use an authorization server supporting PKCE with S256.</source>
+            </trans-unit>
+            <trans-unit id="finding.pkce.used" resname="finding.pkce.used">
+                <source>PKCE is used with %s.</source>
+            </trans-unit>
+            <trans-unit id="finding.pkce.used.recommendation" resname="finding.pkce.used.recommendation">
+                <source>Use S256; "plain" does not protect against interception.</source>
+            </trans-unit>
+            <trans-unit id="finding.issuer_identification.enforced" resname="finding.issuer_identification.enforced">
+                <source>Authorization responses must identify their issuer (mix-up attack protection).</source>
+            </trans-unit>
+            <trans-unit id="finding.issuer_identification.missing" resname="finding.issuer_identification.missing">
+                <source>The authorization server does not advertise issuer identification in authorization responses.</source>
+            </trans-unit>
+            <trans-unit id="finding.issuer_identification.missing.recommendation" resname="finding.issuer_identification.missing.recommendation">
+                <source>Enable RFC 9207 support at the authorization server, especially when several servers are used.</source>
+            </trans-unit>
+            <trans-unit id="finding.token_signing_algorithms.weakest" resname="finding.token_signing_algorithms.weakest">
+                <source>Tokens signed with %s are accepted.</source>
+            </trans-unit>
+            <trans-unit id="finding.token_signing_algorithms.weakest.recommendation" resname="finding.token_signing_algorithms.weakest.recommendation">
+                <source>Restrict the accepted algorithms to PS256, ES256 or EdDSA if the server supports them.</source>
+            </trans-unit>
+            <trans-unit id="finding.setting" resname="finding.setting">
+                <source>The setting "%s" is %s seconds.</source>
+            </trans-unit>
+            <trans-unit id="finding.setting.recommendation" resname="finding.setting.recommendation">
+                <source>Reduce the value to limit the window for replay and stale transactions.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.dpop" resname="finding.tokens.dpop">
+                <source>Access and refresh tokens are bound to a key of the client (DPoP): stolen tokens cannot be used.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.mtls" resname="finding.tokens.mtls">
+                <source>Access tokens are bound to the TLS client certificate: stolen tokens cannot be used.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.mtls_unbound" resname="finding.tokens.mtls_unbound">
+                <source>The client presents a certificate, but the server does not issue certificate-bound access tokens.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.mtls_unbound.recommendation" resname="finding.tokens.mtls_unbound.recommendation">
+                <source>Enable certificate-bound access tokens at the server or use DPoP.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.bearer" resname="finding.tokens.bearer">
+                <source>Access tokens are bearer tokens: whoever obtains them can use them.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.bearer.supported.recommendation" resname="finding.tokens.bearer.supported.recommendation">
+                <source>The server supports sender-constrained tokens: enable DPoP or mTLS.</source>
+            </trans-unit>
+            <trans-unit id="finding.tokens.bearer.unsupported.recommendation" resname="finding.tokens.bearer.unsupported.recommendation">
+                <source>Use sender-constrained tokens (DPoP or mTLS) when the server supports them.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.jar_unsigned" resname="finding.authorization_request.jar_unsigned">
+                <source>Request objects are unsigned ("alg": "none") and protect nothing.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.jar_unsigned.recommendation" resname="finding.authorization_request.jar_unsigned.recommendation">
+                <source>Sign request objects with the client key.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.jar" resname="finding.authorization_request.jar">
+                <source>Authorization requests are signed request objects: their integrity and origin are verified by the server.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.par" resname="finding.authorization_request.par">
+                <source>Authorization requests are pushed to the server; the browser only carries a reference.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.par_disabled" resname="finding.authorization_request.par_disabled">
+                <source>Pushed authorization requests are disabled.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.par_disabled.recommendation" resname="finding.authorization_request.par_disabled.recommendation">
+                <source>Enable PAR to keep authorization request parameters out of the browser.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.par_unsupported" resname="finding.authorization_request.par_unsupported">
+                <source>The server does not support pushed authorization requests.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.par_unsupported.recommendation" resname="finding.authorization_request.par_unsupported.recommendation">
+                <source>Enable PAR (RFC 9126) at the authorization server if possible.</source>
+            </trans-unit>
+            <trans-unit id="finding.authorization_request.par_when_supported" resname="finding.authorization_request.par_when_supported">
+                <source>Pushed authorization requests are used if the server supports them.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_authentication" resname="finding.client_authentication">
+                <source>The client authenticates with "%s".</source>
+            </trans-unit>
+            <trans-unit id="finding.client_authentication.none.recommendation" resname="finding.client_authentication.none.recommendation">
+                <source>Server-side applications are confidential clients: register a key and use private_key_jwt.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_authentication.shared_secret.recommendation" resname="finding.client_authentication.shared_secret.recommendation">
+                <source>Use private_key_jwt: no shared secret has to be stored or transmitted.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_assertion_algorithm" resname="finding.client_assertion_algorithm">
+                <source>Client assertions are signed with %s.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_secret.short" resname="finding.client_secret.short">
+                <source>The client secret has only %s bytes.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_secret.short.recommendation" resname="finding.client_secret.short.recommendation">
+                <source>Use a randomly generated secret of at least 32 bytes.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_key.rsa_2048" resname="finding.client_key.rsa_2048">
+                <source>The client key is an RSA key with %s bits.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_key.rsa_2048.recommendation" resname="finding.client_key.rsa_2048.recommendation">
+                <source>RSA keys of at least 3072 bits or elliptic curve keys are recommended beyond 2030.</source>
+            </trans-unit>
+            <trans-unit id="finding.client_credentials.unresolvable" resname="finding.client_credentials.unresolvable">
+                <source>The client credentials cannot be resolved: %s</source>
+            </trans-unit>
+            <trans-unit id="finding.client_credentials.unresolvable.recommendation" resname="finding.client_credentials.unresolvable.recommendation">
+                <source>Check the key and secret references.</source>
+            </trans-unit>
+            <trans-unit id="finding.id_token.algorithm_pinned" resname="finding.id_token.algorithm_pinned">
+                <source>ID tokens are only accepted when signed with the registered algorithm %s.</source>
+            </trans-unit>
+            <trans-unit id="finding.id_token.additional_audiences" resname="finding.id_token.additional_audiences">
+                <source>ID tokens may also be addressed to %s.</source>
+            </trans-unit>
+            <trans-unit id="finding.id_token.additional_audiences.recommendation" resname="finding.id_token.additional_audiences.recommendation">
+                <source>Only trust additional audiences that are part of the same application.</source>
+            </trans-unit>
+            <trans-unit id="finding.id_token.encrypted" resname="finding.id_token.encrypted">
+                <source>ID tokens must be encrypted to the client.</source>
+            </trans-unit>
+            <trans-unit id="finding.userinfo.signing_available" resname="finding.userinfo.signing_available">
+                <source>The provider can sign UserInfo responses.</source>
+            </trans-unit>
+            <trans-unit id="finding.userinfo.signing_available.recommendation" resname="finding.userinfo.signing_available.recommendation">
+                <source>Register a signed UserInfo response ("userinfo_signed_response_alg") to protect the claims end to end.</source>
             </trans-unit>
         </body>
     </file>

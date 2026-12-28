@@ -4,8 +4,8 @@
 Introduction
 ============
 
-OIDC Authentication connects TYPO3 to OpenID Providers such as Bare.ID, Keycloak,
-Microsoft Entra ID, AD FS, Google or Auth0. Website users and editors sign in at the
+OIDC Authentication connects TYPO3 to OpenID Providers such as Keycloak,
+Microsoft Entra ID, AD FS, Google, Auth0 or Bare.ID. Website users and editors sign in at the
 provider; TYPO3 receives a validated identity and logs in the matching TYPO3
 user — or creates one.
 

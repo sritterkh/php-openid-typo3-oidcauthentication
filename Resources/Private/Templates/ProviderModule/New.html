@@ -7,20 +7,19 @@
 
     <div class="card-container" id="oidcauthentication-presets">
         <f:for each="{presets}" as="item">
-            <div class="card card-size-medium{f:if(condition: item.preset.featured, then: ' oidcauthentication-preset-featured border-primary')}" data-oidcauthentication-preset="{item.type}">
+            <div class="card card-size-medium" data-oidcauthentication-preset="{item.type}">
                 <div class="card-header">
                     <div class="card-icon"><core:icon identifier="{item.icon}" size="large" /></div>
                     <div class="card-header-body">
                         <h2 class="card-title">{item.preset.title}</h2>
-                        <f:if condition="{item.preset.featured}"><span class="badge badge-primary"><f:translate key="{ll}new.featured" /></span></f:if>
                     </div>
                 </div>
                 <div class="card-body">
                     <p><f:translate key="{ll}{item.description}" /></p>
-                    <p class="text-body-secondary"><f:translate key="{ll}new.issuer" />: <code>{item.preset.issuerHint}</code></p>
+                    <p class="text-body-secondary"><f:translate key="{ll}new.issuer" />: <code><f:translate key="{ll}preset.{item.type}.issuer" default="{item.preset.issuerHint}" /></code></p>
                 </div>
                 <div class="card-footer">
-                    <a href="{item.url}" class="btn btn-{f:if(condition: item.preset.featured, then: 'primary', else: 'default')}"><f:translate key="{ll}new.use" /></a>
+                    <a href="{item.url}" class="btn btn-primary"><f:translate key="{ll}new.use" /></a>
                     <a href="{item.preset.documentation}" class="btn btn-link" target="_blank" rel="noopener"><f:translate key="{ll}new.documentation" /></a>
                 </div>
             </div>

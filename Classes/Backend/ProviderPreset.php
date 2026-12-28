@@ -20,7 +20,6 @@ final class ProviderPreset
         public readonly array $defaults,
         public readonly string $issuerHint,
         public readonly string $documentation,
-        public readonly bool $featured = false,
     ) {}
 
     public function icon(): string

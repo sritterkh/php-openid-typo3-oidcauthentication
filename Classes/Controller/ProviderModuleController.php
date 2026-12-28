@@ -6,6 +6,7 @@ namespace Sritterkh\OidcAuthentication\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Sritterkh\OAuth\Security\Finding;
 use Sritterkh\OidcAuthentication\Authentication\PasswordLoginPolicy;
 use Sritterkh\OidcAuthentication\Backend\ProviderAssessment;
 use Sritterkh\OidcAuthentication\Backend\ProviderPresets;
@@ -25,6 +26,7 @@ use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use ValueError;
 
 /**
  * Backend module "OpenID Connect": providers, presets for new providers, connection test and security assessment.
@@ -120,7 +122,7 @@ final class ProviderModuleController
             'redirectUris' => $redirectUris,
             'assessment' => $assessment,
             'negotiated' => isset($assessment['negotiated']) ? $assessment['negotiated']->describe() : null,
-            'findings' => $report !== null ? array_map(static fn($finding): array => $finding->toArray() + ['severity' => self::severity($finding->rating->value)], $report->findings) : [],
+            'findings' => $report !== null ? array_map(self::finding(...), $report->findings) : [],
             'grade' => $report?->grade(),
             'score' => $report?->score,
             'gradeSeverity' => $report !== null ? self::severity($report->rating->value) : null,
@@ -198,6 +200,42 @@ final class ProviderModuleController
             'edit' => [RecordProviderSource::TABLE => [$uid => 'edit']],
             'returnUrl' => (string) $request->getUri(),
         ]);
+    }
+
+    /**
+     * A finding of the security assessment with texts in the backend language; findings without translation keep the
+     * English texts of the library.
+     *
+     * @return array{rating: string, severity: string, message: string, recommendation: string|null, reference: string|null}
+     */
+    private static function finding(Finding $finding): array
+    {
+        $recommendationKey = $finding->recommendationKey();
+
+        return [
+            'rating' => self::label('rating.' . $finding->rating->value, [], $finding->rating->value),
+            'severity' => self::severity($finding->rating->value),
+            'message' => self::label('finding.' . $finding->messageKey(), $finding->parameters, $finding->message),
+            'recommendation' => $recommendationKey !== null ? self::label('finding.' . $recommendationKey . '.recommendation', $finding->parameters, (string) $finding->recommendation) : null,
+            'reference' => $finding->reference,
+        ];
+    }
+
+    /**
+     * @param list<string> $parameters values for the "%s" placeholders
+     */
+    private static function label(string $key, array $parameters, string $fallback): string
+    {
+        $language = $GLOBALS['LANG'] ?? null;
+        $label = $language instanceof \TYPO3\CMS\Core\Localization\LanguageService ? $language->sL('LLL:EXT:oidcauthentication/Resources/Private/Language/locallang_mod.xlf:' . $key) : '';
+        if ($label === '') {
+            return $fallback;
+        }
+        try {
+            return $parameters === [] ? $label : vsprintf($label, $parameters);
+        } catch (ValueError) {
+            return $fallback; // a translation with other placeholders than the English text
+        }
     }
 
     private static function severity(string $rating): string

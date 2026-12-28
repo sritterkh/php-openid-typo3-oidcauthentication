@@ -58,8 +58,8 @@ step-up authentication and a backend module that assesses every provider.
 
     ..  card:: :ref:`Provider guides <provider-guides>`
 
-        Step-by-step setup for Bare.ID, Keycloak, Microsoft Entra ID, AD FS,
-        Google and Auth0.
+        Step-by-step setup for Keycloak, Microsoft Entra ID, AD FS, Google,
+        Auth0 and Bare.ID.
 
     ..  card:: :ref:`Frontend login <frontend>`
 

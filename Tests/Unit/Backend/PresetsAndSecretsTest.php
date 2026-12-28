@@ -19,13 +19,13 @@ use Sritterkh\OidcAuthentication\Hooks\EncryptSecretsOnSave;
 final class PresetsAndSecretsTest extends TestCase
 {
     #[Test]
-    public function everyProductHasAPresetAndBareIdIsFeatured(): void
+    public function everyProductHasAPresetWithTheMostCommonFirst(): void
     {
         $presets = new ProviderPresets();
 
         self::assertEqualsCanonicalizing(array_column(ProviderType::cases(), 'value'), array_map(static fn(ProviderPreset $preset): string => $preset->type->value, $presets->all()));
-        self::assertSame(ProviderType::BareId, $presets->all()[0]->type);
-        self::assertTrue($presets->all()[0]->featured);
+        self::assertSame([ProviderType::Keycloak, ProviderType::EntraId], [$presets->all()[0]->type, $presets->all()[1]->type]);
+        self::assertSame(ProviderType::BareId, $presets->all()[\count($presets->all()) - 1]->type);
         self::assertSame('oidcauthentication-provider-google', $presets->get('google')?->icon());
         self::assertSame('https://accounts.google.com', $presets->get('google')?->defaults['issuer'] ?? null);
         self::assertSame('preset.entra_id.description', $presets->get('entra_id')?->descriptionKey());

@@ -90,10 +90,8 @@ final class BackendModuleTest extends FunctionalTestCase
         self::assertStringNotContainsString('Risk of being locked out', $html);
 
         $html = $this->page($module['new']);
-        foreach (['bare_id', 'keycloak', 'entra_id', 'adfs', 'google', 'auth0', 'generic'] as $preset) {
-            self::assertStringContainsString('data-oidcauthentication-preset="' . $preset . '"', $html);
-        }
-        self::assertStringContainsString('oidcauthentication-preset-featured', $html);
+        preg_match_all('/data-oidcauthentication-preset="([a-z_0-9]+)"/', $html, $presets);
+        self::assertSame(['keycloak', 'entra_id', 'google', 'adfs', 'auth0', 'generic', 'bare_id'], $presets[1], 'the most common products first, all presets alike');
         self::assertStringContainsString('defVals%5Btx_oidcauthentication_provider%5D%5Bprovider_type%5D=bare_id', $html);
         self::assertStringContainsString('https://login.microsoftonline.com/&lt;tenant-id&gt;/v2.0', $html);
 
