@@ -31,6 +31,7 @@
         "ext-sodium": "*",
         "php": ">=8.4",
         "guzzlehttp/guzzle": "^7.9 || ^8.0",
+        "sritterkh/integration-kit": "self.version",
         "sritterkh/jose-web-token": "self.version",
         "sritterkh/oauth-client": "self.version",
         "sritterkh/openid-connect": "self.version",

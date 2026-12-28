@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sritterkh\OidcAuthentication\Configuration;
 
+use Sritterkh\IntegrationKit\Access\AccessRules;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 
 /**

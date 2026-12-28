@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sritterkh\OidcAuthentication\Configuration;
 
+use Sritterkh\IntegrationKit\Mapping\LineFormat;
+
 /**
  * Converts a row of tx_oidcauthentication_provider and its user mappings (tx_oidcauthentication_mapping) into the
  * provider array schema shared with YAML configuration. The provider is offered in the contexts it has a mapping for.
@@ -152,14 +154,7 @@ final class RecordMapper
      */
     private static function accessRules(string $text): array
     {
-        $rules = [];
-        foreach (self::split('/\R/', $text) as $line) {
-            if (preg_match('/^\s*([A-Za-z0-9_.:\/-]+)\s*=\s*(.+?)\s*$/', $line, $match) === 1) {
-                $rules[] = ['claim' => $match[1], 'value' => $match[2]];
-            }
-        }
-
-        return $rules;
+        return array_map(static fn(array $pair): array => ['claim' => $pair[0], 'value' => $pair[1]], LineFormat::pairs($text));
     }
 
     /**
@@ -170,10 +165,9 @@ final class RecordMapper
     private static function contextGroupMapping(string $text, LoginContext $context): array
     {
         $rules = [];
-        foreach (self::split('/\R/', $text) as $line) {
-            if (preg_match('/^\s*([A-Za-z0-9_.:\/-]+)\s*=\s*(.+?)\s*=>\s*(?:(frontend|backend):)?(\d+)\s*$/', $line, $match) === 1
-                && ($match[3] === '' || $match[3] === $context->value)) {
-                $rules[] = ['claim' => $match[1], 'value' => $match[2], 'group' => (int) $match[4]];
+        foreach (LineFormat::rules($text) as $rule) {
+            if (preg_match('/^(?:(frontend|backend):)?(\d+)$/', $rule['target'], $match) === 1 && ($match[1] === '' || $match[1] === $context->value)) {
+                $rules[] = ['claim' => $rule['claim'], 'value' => $rule['value'], 'group' => (int) $match[2]];
             }
         }
 
@@ -204,9 +198,9 @@ final class RecordMapper
     private static function claimMapping(string $text): ?array
     {
         $mapping = [];
-        foreach (self::split('/\R/', $text) as $line) {
-            if (preg_match('/^\s*([A-Za-z0-9_]+)\s*=\s*([A-Za-z0-9_.:\/-]+)\s*$/', $line, $match) === 1) {
-                $mapping[$match[1]] = $match[2];
+        foreach (LineFormat::pairs($text, '[A-Za-z0-9_.:\/-]+') as [$field, $claim]) {
+            if (preg_match('/^[A-Za-z0-9_]+$/', $field) === 1) {
+                $mapping[$field] = $claim;
             }
         }
 

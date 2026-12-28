@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Sritterkh\OidcAuthentication\Environment;
 
 use SensitiveParameter;
+use Sritterkh\IntegrationKit\Crypto\SecretBox;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 
 /**
- * Encrypts secrets stored in provider records (libsodium secretbox, authenticated encryption).
+ * Encrypts secrets stored in provider records and the login cookies (libsodium secretbox, authenticated encryption).
  *
  * The key is derived from the TYPO3 encryption key, so database dumps alone do not reveal client secrets. Encrypted
  * values have the form "typo3-encrypted://<base64url(nonce || ciphertext)>".
@@ -17,7 +18,7 @@ final class SecretEncryption
 {
     public const PREFIX = 'typo3-encrypted://';
 
-    private readonly string $key;
+    private readonly SecretBox $box;
 
     /**
      * @param string $purpose separates keys for different uses (stored secrets, transaction cookies, …)
@@ -28,7 +29,7 @@ final class SecretEncryption
         if (\strlen($encryptionKey) < 32) {
             throw ConfigurationException::invalid('The TYPO3 encryption key must be set and have at least 32 characters to store secrets.');
         }
-        $this->key = hash_hmac('sha256', 'oidcauthentication:' . $purpose . ':v1', $encryptionKey, true);
+        $this->box = new SecretBox($encryptionKey, $purpose, self::PREFIX, keyChanged: 'The secret cannot be decrypted; was the TYPO3 encryption key changed?');
     }
 
     private static function configuredEncryptionKey(): string
@@ -48,6 +49,11 @@ final class SecretEncryption
         return new self(null, 'transaction-cookie');
     }
 
+    public function box(): SecretBox
+    {
+        return $this->box;
+    }
+
     public static function isEncrypted(string $value): bool
     {
         return str_starts_with($value, self::PREFIX);
@@ -55,9 +61,7 @@ final class SecretEncryption
 
     public function encrypt(#[SensitiveParameter] string $secret): string
     {
-        $nonce = random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-
-        return self::PREFIX . rtrim(strtr(base64_encode($nonce . sodium_crypto_secretbox($secret, $nonce, $this->key)), '+/', '-_'), '=');
+        return $this->box->encrypt($secret);
     }
 
     /**
@@ -65,24 +69,6 @@ final class SecretEncryption
      */
     public function decrypt(string $encrypted): string
     {
-        if (!self::isEncrypted($encrypted)) {
-            throw ConfigurationException::invalid('The value is not an encrypted secret.');
-        }
-
-        $data = base64_decode(strtr(substr($encrypted, \strlen(self::PREFIX)), '-_', '+/'), true);
-        if ($data === false || \strlen($data) <= \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + \SODIUM_CRYPTO_SECRETBOX_MACBYTES) {
-            throw ConfigurationException::invalid('The encrypted secret is malformed.');
-        }
-
-        $secret = sodium_crypto_secretbox_open(
-            substr($data, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
-            substr($data, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
-            $this->key,
-        );
-        if ($secret === false) {
-            throw ConfigurationException::invalid('The secret cannot be decrypted; was the TYPO3 encryption key changed?');
-        }
-
-        return $secret;
+        return $this->box->decrypt($encrypted);
     }
 }

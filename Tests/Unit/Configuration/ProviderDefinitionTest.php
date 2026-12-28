@@ -8,11 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\IntegrationKit\Access\AccessCondition;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Exception\ProfileViolationException;
 use Sritterkh\OAuth\Jar\Jar;
-use Sritterkh\OidcAuthentication\Configuration\AccessCondition;
-use Sritterkh\OidcAuthentication\Configuration\AccessRules;
 use Sritterkh\OidcAuthentication\Configuration\ContextProvisioning;
 use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
 use Sritterkh\OidcAuthentication\Configuration\LoginContext;
@@ -27,8 +26,6 @@ use Sritterkh\OidcAuthentication\Http\RequestObjects;
 #[CoversClass(ProvisioningOptions::class)]
 #[CoversClass(GroupMappingRule::class)]
 #[CoversClass(ContextProvisioning::class)]
-#[CoversClass(AccessRules::class)]
-#[CoversClass(AccessCondition::class)]
 final class ProviderDefinitionTest extends TestCase
 {
     /**
