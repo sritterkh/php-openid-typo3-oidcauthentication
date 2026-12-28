@@ -30,7 +30,8 @@ final class UrlViewHelper extends AbstractViewHelper
 
     public function render(): string
     {
-        $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class) ? $this->renderingContext->getAttribute(ServerRequestInterface::class) : null;
+        $context = $this->renderingContext;
+        $request = $context !== null && $context->hasAttribute(ServerRequestInterface::class) ? $context->getAttribute(ServerRequestInterface::class) : null;
         $requirement = Requirement::fromArguments($this->arguments);
         if ($request === null || $requirement === null) {
             return '';

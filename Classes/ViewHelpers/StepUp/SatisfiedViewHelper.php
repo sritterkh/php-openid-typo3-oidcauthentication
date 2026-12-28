@@ -23,7 +23,8 @@ final class SatisfiedViewHelper extends AbstractViewHelper
 
     public function render(): bool
     {
-        $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class) ? $this->renderingContext->getAttribute(ServerRequestInterface::class) : null;
+        $context = $this->renderingContext;
+        $request = $context !== null && $context->hasAttribute(ServerRequestInterface::class) ? $context->getAttribute(ServerRequestInterface::class) : null;
         $requirement = Requirement::fromArguments($this->arguments);
 
         return $request !== null && $requirement !== null && $this->stepUp->isSatisfied($request, $requirement);

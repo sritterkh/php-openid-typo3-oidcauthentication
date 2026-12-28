@@ -37,12 +37,16 @@ final class LoginProvidersViewHelper extends AbstractViewHelper
 
     public function render(): mixed
     {
-        $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class) ? $this->renderingContext->getAttribute(ServerRequestInterface::class) : null;
+        $context = $this->renderingContext;
+        $request = $context !== null && $context->hasAttribute(ServerRequestInterface::class) ? $context->getAttribute(ServerRequestInterface::class) : null;
         $returnUrl = $this->arguments['returnUrl'] ?? null;
         $as = \is_string($this->arguments['as'] ?? null) ? $this->arguments['as'] : 'providers';
         $providers = $request !== null ? $this->buttons->forRequest($request, \is_string($returnUrl) ? $returnUrl : null) : [];
 
-        $variables = $this->renderingContext->getVariableProvider();
+        if ($context === null) {
+            return $this->renderChildren();
+        }
+        $variables = $context->getVariableProvider();
         $variables->add($as, $providers);
         $content = $this->renderChildren();
         $variables->remove($as);
