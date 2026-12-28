@@ -49,8 +49,8 @@ How a login works
     exactly the TYPO3 user resolved for this identity, in a fresh session.
 
 OIDC Authentication builds on the framework-independent libraries
-`sritterkh/openid-connect <https://github.com/sritterkh/php-openid-connect>`__ and
-`sritterkh/oauth-client <https://github.com/sritterkh/php-oauth-client>`__.
+`sritterkh/openid-connect <https://github.com/sritterkh/php-openid-openid-connect>`__ and
+`sritterkh/oauth-client <https://github.com/sritterkh/php-openid-oauth-client>`__.
 
 ..  _introduction-bare-id:
 

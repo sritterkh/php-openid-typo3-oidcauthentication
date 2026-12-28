@@ -52,4 +52,4 @@ Reporting vulnerabilities
 =========================
 
 Please report vulnerabilities privately via GitHub security advisories of the
-`OIDC Authentication repository <https://github.com/sritterkh/php-oauth-oidc/security>`__.
+`OIDC Authentication repository <https://github.com/sritterkh/php-openid/security>`__.

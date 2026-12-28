@@ -3,8 +3,8 @@
 **OpenID Connect login for TYPO3 frontend and backend users — secure by default, with pushed authorization requests,
 security profiles, provider records and configuration as code.**
 
-[![CI](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/sritterkh/php-oauth-oidc/graph/badge.svg?flag=typo3-oidcauthentication)](https://codecov.io/gh/sritterkh/php-oauth-oidc?flags[0]=typo3-oidcauthentication)
+[![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/sritterkh/php-openid/graph/badge.svg?flag=typo3-oidcauthentication)](https://codecov.io/gh/sritterkh/php-openid?flags[0]=typo3-oidcauthentication)
 [![TYPO3 13](https://img.shields.io/badge/TYPO3-13%20LTS-orange.svg?logo=typo3)](https://get.typo3.org/version/13)
 [![TYPO3 14](https://img.shields.io/badge/TYPO3-14-orange.svg?logo=typo3)](https://get.typo3.org/version/14)
 [![Packagist Version](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication)
@@ -12,15 +12,15 @@ security profiles, provider records and configuration as code.**
 [![Documentation](https://img.shields.io/badge/docs-docs.typo3.org-orange.svg)](https://docs.typo3.org/p/sritterkh/typo3-oidcauthentication/main/en-us/)
 [![License](https://img.shields.io/packagist/l/sritterkh/typo3-oidcauthentication.svg)](LICENSE)
 
-Part of [php-oauth-oidc](https://github.com/sritterkh/php-oauth-oidc). Extension key: `oidcauthentication`.
+Part of [php-openid](https://github.com/sritterkh/php-openid). Extension key: `oidcauthentication`.
 
 > [!WARNING]
 > Under development, not yet released. The complete manual is in [`Documentation/`](Documentation/Index.rst) and
 > will be published on [docs.typo3.org](https://docs.typo3.org/p/sritterkh/typo3-oidcauthentication/main/en-us/).
 
 > [!NOTE]
-> This is a read-only split of the php-oauth-oidc monorepository. Please open issues and pull requests
-> [there](https://github.com/sritterkh/php-oauth-oidc).
+> This is a read-only split of the php-openid monorepository. Please open issues and pull requests
+> [there](https://github.com/sritterkh/php-openid).
 
 ## Installation
 
