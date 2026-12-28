@@ -59,7 +59,7 @@ final class FrontendLoginTest extends FunctionalTestCase
         parent::setUp();
 
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Database/pages.csv');
-        $this->writeSiteConfiguration(['company', 'linkonly', 'byemail', 'synced', 'backendonly']);
+        $this->writeSiteConfiguration(['company', 'linkonly', 'byemail', 'synced', 'backendonly', 'gated']);
         // Every test has its own provider with fresh keys; metadata and keys cached by earlier tests must not be used.
         $this->get(CacheManager::class)->getCache('oidcauthentication')->flush();
 
@@ -69,6 +69,7 @@ final class FrontendLoginTest extends FunctionalTestCase
                 self::BASE . '/_oidcauthentication/linkonly/callback',
                 self::BASE . '/_oidcauthentication/byemail/callback',
                 self::BASE . '/_oidcauthentication/synced/callback',
+                self::BASE . '/_oidcauthentication/gated/callback',
             ])
             ->addUser('alice', [
                 'email' => 'alice@example.org',
@@ -129,6 +130,21 @@ final class FrontendLoginTest extends FunctionalTestCase
         self::assertSame('/account?oidcauthentication_error=user_not_linked', $response->getHeaderLine('Location'));
         self::assertStringNotContainsString('fe_typo_user=', $response->getHeaderLine('Set-Cookie'));
         self::assertSame([], $this->rows('fe_users'));
+    }
+
+    #[Test]
+    public function accessConditionsDecideWhoMaySignIn(): void
+    {
+        self::assertSame('/account', $this->login('gated', '/account')->getHeaderLine('Location'), 'alice is a member');
+        self::assertCount(1, $this->rows('fe_users'));
+
+        // Without the group, neither a new nor an already linked user gets in.
+        $this->provider->addUser('alice', ['preferred_username' => 'alice', 'groups' => ['guests']]);
+        $response = $this->login('gated', '/account');
+
+        self::assertSame('/account?oidcauthentication_error=access_denied', $response->getHeaderLine('Location'));
+        self::assertStringNotContainsString('fe_typo_user=', $response->getHeaderLine('Set-Cookie'));
+        self::assertCount(1, $this->rows('fe_users'));
     }
 
     #[Test]
@@ -209,7 +225,6 @@ final class FrontendLoginTest extends FunctionalTestCase
             'pid' => 0,
             'identifier' => 'fapi',
             'title' => 'FAPI',
-            'contexts' => 'frontend',
             'issuer' => 'https://op.test',
             'client_id' => 'typo3-fapi',
             'authentication_method' => 'private_key_jwt',
@@ -219,8 +234,8 @@ final class FrontendLoginTest extends FunctionalTestCase
             'pushed_authorization_requests' => 1,
             'request_objects' => 1,
             'dpop' => 'required',
-            'fe_storage_pid' => 2,
         ]);
+        $this->addFrontendMapping();
         $this->writeSiteConfiguration(['fapi']);
 
         $response = $this->login('fapi', '/');
@@ -242,7 +257,6 @@ final class FrontendLoginTest extends FunctionalTestCase
             'pid' => 0,
             'identifier' => 'byref',
             'title' => 'By reference',
-            'contexts' => 'frontend',
             'issuer' => 'https://op.test',
             'client_id' => 'typo3',
             'authentication_method' => 'client_secret_basic',
@@ -250,8 +264,8 @@ final class FrontendLoginTest extends FunctionalTestCase
             'scopes' => 'profile email',
             'pushed_authorization_requests' => 0,
             'request_objects' => 2,
-            'fe_storage_pid' => 2,
         ]);
+        $this->addFrontendMapping();
         $this->provider->registerClient('typo3', 'a-client-secret-with-at-least-32-bytes!', [self::BASE . '/_oidcauthentication/byref/callback'])
             ->requireSignedRequestObjects()
             ->withMetadata(['pushed_authorization_request_endpoint' => null]);
@@ -337,6 +351,15 @@ final class FrontendLoginTest extends FunctionalTestCase
         $this->login('synced', '/');
 
         self::assertSame('1', $this->rows('fe_users')[0]['usergroup'], 'manually assigned groups stay');
+    }
+
+    /**
+     * The user mapping for frontend users of the provider record inserted last.
+     */
+    private function addFrontendMapping(): void
+    {
+        $connection = $this->get(ConnectionPool::class)->getConnectionForTable('tx_oidcauthentication_provider');
+        $connection->insert('tx_oidcauthentication_mapping', ['pid' => 0, 'parent' => (int) $connection->lastInsertId(), 'context' => 'frontend', 'storage_pid' => 2]);
     }
 
     private function login(string $provider, string $returnUrl): ResponseInterface

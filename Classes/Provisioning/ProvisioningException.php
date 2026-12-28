@@ -17,6 +17,9 @@ final class ProvisioningException extends RuntimeException
     /** The linked user is disabled, expired or not yet active. */
     public const USER_DISABLED = 'user_disabled';
 
+    /** The claims do not meet the access conditions of the context (e.g. a required group is missing). */
+    public const ACCESS_DENIED = 'access_denied';
+
     /** The provider configuration does not allow creating users here (e.g. no storage folder). */
     public const NOT_ALLOWED = 'provisioning_not_allowed';
 

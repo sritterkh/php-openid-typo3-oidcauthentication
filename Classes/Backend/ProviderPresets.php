@@ -28,7 +28,7 @@ final class ProviderPresets
             new ProviderPreset(
                 ProviderType::EntraId,
                 'Microsoft Entra ID',
-                ['provider_type' => 'entra_id', 'identifier' => 'entra', 'title' => 'Microsoft Entra ID', 'button_label' => 'Sign in with Microsoft', 'scopes' => 'profile email', 'claim_mapping' => "email = email\nfirst_name = given_name\nlast_name = family_name\nname = name"],
+                ['provider_type' => 'entra_id', 'identifier' => 'entra', 'title' => 'Microsoft Entra ID', 'button_label' => 'Sign in with Microsoft', 'scopes' => 'profile email'],
                 'https://login.microsoftonline.com/<tenant-id>/v2.0',
                 'https://learn.microsoft.com/entra/identity-platform/v2-protocols-oidc',
             ),
@@ -63,7 +63,7 @@ final class ProviderPresets
             new ProviderPreset(
                 ProviderType::BareId,
                 'Bare.ID',
-                ['provider_type' => 'bare_id', 'identifier' => 'bareid', 'title' => 'Bare.ID', 'button_label' => 'Sign in with Bare.ID', 'scopes' => 'profile email', 'contexts' => 'frontend,backend'],
+                ['provider_type' => 'bare_id', 'identifier' => 'bareid', 'title' => 'Bare.ID', 'button_label' => 'Sign in with Bare.ID', 'scopes' => 'profile email'],
                 'shown in the Bare.ID administration',
                 'https://www.bare.id',
             ),

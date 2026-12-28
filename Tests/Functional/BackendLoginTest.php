@@ -65,6 +65,7 @@ final class BackendLoginTest extends FunctionalTestCase
                 self::BASE . '/typo3/oidcauthentication/staff/callback',
                 self::BASE . '/typo3/oidcauthentication/strict/callback',
                 self::BASE . '/typo3/oidcauthentication/company/callback',
+                self::BASE . '/typo3/oidcauthentication/gated/callback',
                 self::BASE . '/_oidcauthentication/company/callback',
             ])
             ->addUser('bob', ['email' => 'bob@example.org', 'email_verified' => true, 'preferred_username' => 'bob', 'name' => 'Bob Example']);
@@ -96,6 +97,21 @@ final class BackendLoginTest extends FunctionalTestCase
 
         $this->provider->achieveAcr('phr');
         self::assertStringStartsWith('/typo3/main', $this->login('strict')->getHeaderLine('Location'));
+    }
+
+    #[Test]
+    public function accessConditionsDecideWhoMayEnterTheBackend(): void
+    {
+        $response = $this->login('gated');
+        self::assertStringContainsString('oidcauthentication_error=access_denied', $response->getHeaderLine('Location'), 'bob is no editor');
+        self::assertSame([], $this->rows('be_users'));
+
+        $this->provider->addUser('bob', ['email' => 'bob@example.org', 'email_verified' => false, 'preferred_username' => 'bob', 'groups' => ['editors']]);
+        self::assertStringContainsString('oidcauthentication_error=access_denied', $this->login('gated')->getHeaderLine('Location'), 'all conditions must be met');
+
+        $this->provider->addUser('bob', ['email' => 'bob@example.org', 'email_verified' => true, 'preferred_username' => 'bob', 'groups' => ['editors']]);
+        self::assertStringStartsWith('/typo3/main', $this->login('gated')->getHeaderLine('Location'));
+        self::assertSame('1', $this->rows('be_users')[0]['usergroup']);
     }
 
     #[Test]

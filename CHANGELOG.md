@@ -16,6 +16,10 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Changed
 
+- Frontend and backend users are configured separately (`provisioning.frontend`, `provisioning.backend`): mode,
+  linking by e-mail address, groups, field and group mapping, group synchronisation. Shared values below
+  `provisioning` remain defaults for both. Provider records have one user mapping per context instead of the fields in
+  the tab "Users" and the field "Use for"; they are offered where they have a mapping.
 - Backend module: findings of the security assessment, ratings and all preset texts are translated (English, German);
   presets and provider types list the most common products first (Keycloak, Microsoft Entra ID) and all alike; the
   Bare.ID section is shown below the provider list.
@@ -23,6 +27,9 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ### Added
 
+- Access conditions per context (`provisioning.<context>.access`, field "Access conditions" of the user mapping): only
+  users whose claims meet them (e.g. the group `editors`) may sign in to the frontend or the backend; others, linked
+  users included, are refused with `access_denied`.
 - Provider records and YAML providers: FAPI 2.0 Security Profile, signed request objects (JAR), DPoP-bound tokens
   (required or optional) and mutual TLS with a client certificate (tab "Mutual TLS"; `tls_client_auth` and
   `self_signed_tls_client_auth`), using TYPO3's HTTP client and settings.

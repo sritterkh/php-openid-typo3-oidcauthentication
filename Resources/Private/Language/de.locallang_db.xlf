@@ -358,6 +358,142 @@
                 <source>Signed, by reference (the provider fetches it from TYPO3)</source>
                 <target>Signiert, per Referenz (der Provider holt ihn bei TYPO3 ab)</target>
             </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping" resname="tx_oidcauthentication_mapping">
+                <source>User mapping</source>
+                <target>Benutzerzuordnung</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.hidden" resname="tx_oidcauthentication_mapping.hidden">
+                <source>Enabled</source>
+                <target>Aktiv</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.context" resname="tx_oidcauthentication_mapping.context">
+                <source>Users</source>
+                <target>Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.context.frontend" resname="tx_oidcauthentication_mapping.context.frontend">
+                <source>Frontend users (website)</source>
+                <target>Frontend-Benutzer (Website)</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.context.backend" resname="tx_oidcauthentication_mapping.context.backend">
+                <source>Backend users (editors)</source>
+                <target>Backend-Benutzer (Redaktion)</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.palette.access" resname="tx_oidcauthentication_mapping.palette.access">
+                <source>Access</source>
+                <target>Zugang</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.access_rules" resname="tx_oidcauthentication_mapping.access_rules">
+                <source>Access conditions</source>
+                <target>Zugangsbedingungen</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.access_rules.description" resname="tx_oidcauthentication_mapping.access_rules.description">
+                <source>Only users whose claims meet these conditions may sign in; empty: every user of the provider. One condition per line: "claim = value", e.g. "groups = editors" (also matches lists) or "email_verified = true"; "claim = *" requires the claim to be present.</source>
+                <target>Nur Benutzer, deren Claims diese Bedingungen erfüllen, dürfen sich anmelden; leer: jeder Benutzer des Anbieters. Eine Bedingung pro Zeile: „Claim = Wert“, z. B. „groups = editors“ (passt auch auf Listen) oder „email_verified = true“; „Claim = *“ verlangt, dass der Claim vorhanden ist.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.access_match" resname="tx_oidcauthentication_mapping.access_match">
+                <source>Conditions to meet</source>
+                <target>Zu erfüllende Bedingungen</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.access_match.any" resname="tx_oidcauthentication_mapping.access_match.any">
+                <source>At least one condition</source>
+                <target>Mindestens eine Bedingung</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.access_match.all" resname="tx_oidcauthentication_mapping.access_match.all">
+                <source>All conditions</source>
+                <target>Alle Bedingungen</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.required_acr" resname="tx_oidcauthentication_mapping.required_acr">
+                <source>Required authentication strength</source>
+                <target>Geforderte Anmeldestärke</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.required_acr.description" resname="tx_oidcauthentication_mapping.required_acr.description">
+                <source>acr values, one of which must be achieved, e.g. "phr" (phishing-resistant).</source>
+                <target>acr-Werte, von denen einer erreicht werden muss, z. B. „phr“ (Phishing-resistent).</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.provisioning_mode" resname="tx_oidcauthentication_mapping.provisioning_mode">
+                <source>Users</source>
+                <target>Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.provisioning_mode.create_and_link" resname="tx_oidcauthentication_mapping.provisioning_mode.create_and_link">
+                <source>Link existing users, create new ones</source>
+                <target>Bestehende verknüpfen, neue anlegen</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.provisioning_mode.create" resname="tx_oidcauthentication_mapping.provisioning_mode.create">
+                <source>Always create new users</source>
+                <target>Immer neue Benutzer anlegen</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.provisioning_mode.link" resname="tx_oidcauthentication_mapping.provisioning_mode.link">
+                <source>Only existing users</source>
+                <target>Nur bestehende Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.link_by_verified_email" resname="tx_oidcauthentication_mapping.link_by_verified_email">
+                <source>Link existing users by verified e-mail address</source>
+                <target>Bestehende Benutzer über verifizierte E-Mail-Adresse verknüpfen</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.link_by_verified_email.description" resname="tx_oidcauthentication_mapping.link_by_verified_email.description">
+                <source>Only enable if the provider verifies e-mail addresses reliably. The link is stored permanently.</source>
+                <target>Nur aktivieren, wenn der Anbieter E-Mail-Adressen zuverlässig verifiziert. Die Verknüpfung wird dauerhaft gespeichert.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.storage_pid" resname="tx_oidcauthentication_mapping.storage_pid">
+                <source>Storage folder for new users</source>
+                <target>Speicherordner für neue Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.storage_pid.description" resname="tx_oidcauthentication_mapping.storage_pid.description">
+                <source>Without a folder, no frontend users are created.</source>
+                <target>Ohne Ordner werden keine Frontend-Benutzer angelegt.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.groups" resname="tx_oidcauthentication_mapping.groups">
+                <source>Groups of new users</source>
+                <target>Gruppen neuer Benutzer</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.group_mapping" resname="tx_oidcauthentication_mapping.group_mapping">
+                <source>Group mapping</source>
+                <target>Gruppen-Zuordnung</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.group_mapping.description" resname="tx_oidcauthentication_mapping.group_mapping.description">
+                <source>One rule per line: "claim = value =&gt; group UID", e.g. "groups = editors =&gt; 4".</source>
+                <target>Eine Regel pro Zeile: „Claim = Wert =&gt; Gruppen-UID“, z. B. „groups = editors =&gt; 4“.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.group_sync" resname="tx_oidcauthentication_mapping.group_sync">
+                <source>Synchronise groups</source>
+                <target>Gruppen synchronisieren</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.group_sync.description" resname="tx_oidcauthentication_mapping.group_sync.description">
+                <source>Removes mapped groups the user no longer has at the provider; otherwise groups are only added.</source>
+                <target>Entfernt zugeordnete Gruppen, die der Benutzer beim Anbieter nicht mehr hat; sonst werden Gruppen nur ergänzt.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.claim_mapping" resname="tx_oidcauthentication_mapping.claim_mapping">
+                <source>Field mapping</source>
+                <target>Feld-Zuordnung</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_mapping.claim_mapping.description" resname="tx_oidcauthentication_mapping.claim_mapping.description">
+                <source>One line per field: "field = claim"; empty: e-mail address and names from the standard claims. Privilege-related fields (admin, password, mounts, …) can never be set.</source>
+                <target>Eine Zeile pro Feld: „Feld = Claim“; leer: E-Mail-Adresse und Namen aus den Standard-Claims. Rechte-relevante Felder (admin, password, Mounts, …) sind nie setzbar.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.frontend_mapping" resname="tx_oidcauthentication_provider.frontend_mapping">
+                <source>Frontend users (website)</source>
+                <target>Frontend-Benutzer (Website)</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.frontend_mapping.description" resname="tx_oidcauthentication_provider.frontend_mapping.description">
+                <source>With this mapping, the provider is offered on websites: who may sign in, and how frontend users are created, linked and updated.</source>
+                <target>Mit dieser Zuordnung wird der Anbieter auf Websites angeboten: wer sich anmelden darf und wie Frontend-Benutzer angelegt, verknüpft und aktualisiert werden.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.frontend_mapping.new" resname="tx_oidcauthentication_provider.frontend_mapping.new">
+                <source>Allow frontend logins</source>
+                <target>Frontend-Login erlauben</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.backend_mapping" resname="tx_oidcauthentication_provider.backend_mapping">
+                <source>Backend users (editors)</source>
+                <target>Backend-Benutzer (Redaktion)</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.backend_mapping.description" resname="tx_oidcauthentication_provider.backend_mapping.description">
+                <source>With this mapping, the provider is offered on the backend login: who may enter the backend, and how backend users are created, linked and updated.</source>
+                <target>Mit dieser Zuordnung wird der Anbieter beim Backend-Login angeboten: wer ins Backend darf und wie Backend-Benutzer angelegt, verknüpft und aktualisiert werden.</target>
+            </trans-unit>
+            <trans-unit id="tx_oidcauthentication_provider.backend_mapping.new" resname="tx_oidcauthentication_provider.backend_mapping.new">
+                <source>Allow backend logins</source>
+                <target>Backend-Login erlauben</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

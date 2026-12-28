@@ -4,6 +4,23 @@ declare(strict_types=1);
 
 $ll = 'LLL:EXT:oidcauthentication/Resources/Private/Language/locallang_db.xlf:tx_oidcauthentication_provider';
 
+// The user mapping of one context: at most one record, whose type (context) is set by the field it belongs to. The
+// provider is offered in the contexts it has a mapping for.
+$mapping = static fn(string $context): array => [
+    'type' => 'inline',
+    'foreign_table' => 'tx_oidcauthentication_mapping',
+    'foreign_field' => 'parent',
+    'foreign_match_fields' => ['context' => $context],
+    'maxitems' => 1,
+    'appearance' => [
+        'collapseAll' => false,
+        'expandSingle' => false,
+        'showPossibleLocalizationRecords' => false,
+        'useSortable' => false,
+        'newRecordLinkTitle' => $ll . '.' . $context . '_mapping.new',
+    ],
+];
+
 return [
     'ctrl' => [
         'title' => $ll,
@@ -64,19 +81,6 @@ return [
                     ['label' => $ll . '.account_actions.off', 'value' => '0'],
                 ],
                 'default' => '',
-            ],
-        ],
-        'contexts' => [
-            'label' => $ll . '.contexts',
-            'config' => [
-                'type' => 'select',
-                'renderType' => 'selectCheckBox',
-                'items' => [
-                    ['label' => $ll . '.contexts.frontend', 'value' => 'frontend'],
-                    ['label' => $ll . '.contexts.backend', 'value' => 'backend'],
-                ],
-                'default' => 'frontend',
-                'minitems' => 1,
             ],
         ],
         'button_label' => [
@@ -230,66 +234,26 @@ return [
             'description' => $ll . '.default_max_age.description',
             'config' => ['type' => 'number', 'size' => 8, 'range' => ['lower' => 0], 'default' => 0],
         ],
-        'provisioning_mode' => [
-            'label' => $ll . '.provisioning_mode',
-            'config' => [
-                'type' => 'select',
-                'renderType' => 'selectSingle',
-                'items' => [
-                    ['label' => $ll . '.provisioning_mode.create_and_link', 'value' => 'create_and_link'],
-                    ['label' => $ll . '.provisioning_mode.create', 'value' => 'create'],
-                    ['label' => $ll . '.provisioning_mode.link', 'value' => 'link'],
-                ],
-                'default' => 'create_and_link',
-            ],
+        'frontend_mapping' => [
+            'label' => $ll . '.frontend_mapping',
+            'description' => $ll . '.frontend_mapping.description',
+            'config' => $mapping('frontend'),
         ],
-        'link_by_verified_email' => [
-            'label' => $ll . '.link_by_verified_email',
-            'description' => $ll . '.link_by_verified_email.description',
-            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle', 'default' => 0],
-        ],
-        'fe_storage_pid' => [
-            'label' => $ll . '.fe_storage_pid',
-            'config' => ['type' => 'group', 'allowed' => 'pages', 'maxitems' => 1, 'size' => 1],
-        ],
-        'fe_groups' => [
-            'label' => $ll . '.fe_groups',
-            'config' => ['type' => 'select', 'renderType' => 'selectMultipleSideBySide', 'foreign_table' => 'fe_groups', 'size' => 5],
-        ],
-        'be_groups' => [
-            'label' => $ll . '.be_groups',
-            'config' => ['type' => 'select', 'renderType' => 'selectMultipleSideBySide', 'foreign_table' => 'be_groups', 'size' => 5],
-        ],
-        'claim_mapping' => [
-            'label' => $ll . '.claim_mapping',
-            'description' => $ll . '.claim_mapping.description',
-            'config' => ['type' => 'text', 'rows' => 5, 'cols' => 40, 'placeholder' => "email = email\nfirst_name = given_name\nlast_name = family_name"],
-        ],
-        'group_mapping' => [
-            'label' => $ll . '.group_mapping',
-            'description' => $ll . '.group_mapping.description',
-            'config' => ['type' => 'text', 'rows' => 5, 'cols' => 40, 'placeholder' => "groups = editors => backend:4\ngroups = members => frontend:2"],
-        ],
-        'group_sync' => [
-            'label' => $ll . '.group_sync',
-            'description' => $ll . '.group_sync.description',
-            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle', 'default' => 0],
-        ],
-        'be_required_acr' => [
-            'label' => $ll . '.be_required_acr',
-            'description' => $ll . '.be_required_acr.description',
-            'config' => ['type' => 'input', 'size' => 30, 'max' => 255, 'eval' => 'trim', 'placeholder' => 'phr'],
+        'backend_mapping' => [
+            'label' => $ll . '.backend_mapping',
+            'description' => $ll . '.backend_mapping.description',
+            'config' => $mapping('backend'),
         ],
     ],
     'types' => [
         '0' => [
             'showitem' => '
-                --div--;' . $ll . '.tab.general, provider_type, title, identifier, contexts, button_label, hidden,
+                --div--;' . $ll . '.tab.general, provider_type, title, identifier, button_label, hidden,
                 --div--;' . $ll . '.tab.connection, issuer, discovery_mode, client_id, authentication_method, client_secret, client_key, client_key_passphrase, scopes,
-                --div--;' . $ll . '.tab.security, profiles, pushed_authorization_requests, request_objects, dpop, token_signing_algorithms, max_clock_skew, be_required_acr,
+                --div--;' . $ll . '.tab.security, profiles, pushed_authorization_requests, request_objects, dpop, token_signing_algorithms, max_clock_skew,
                 --div--;' . $ll . '.tab.mtls, tls_client_certificate, tls_client_key, tls_client_key_passphrase,
                 --div--;' . $ll . '.tab.openid_connect, fetch_userinfo, offline_access_requires_consent, default_max_age, account_actions,
-                --div--;' . $ll . '.tab.users, provisioning_mode, link_by_verified_email, fe_storage_pid, fe_groups, be_groups, claim_mapping, group_mapping, group_sync,
+                --div--;' . $ll . '.tab.users, frontend_mapping, backend_mapping,
             ',
         ],
     ],

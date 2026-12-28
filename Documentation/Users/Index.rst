@@ -4,6 +4,19 @@
 Users
 =====
 
+..  _users-access:
+
+Who may sign in
+===============
+
+Every user of a provider may sign in, unless the context (frontend or
+backend) has :confval:`access conditions <provider-provisioning-access>`:
+then the claims of the user must meet them, e.g. membership of the group
+`editors` for the backend. The conditions are checked at every login, before
+a user is looked up or created; a user who no longer meets them is refused
+with `access_denied` although linked. In provider records, the conditions are
+part of the user mapping of the context.
+
 ..  _users-linking:
 
 How users are found

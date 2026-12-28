@@ -99,6 +99,10 @@
                 <source>The action could not be completed.</source>
                 <target>Die Aktion konnte nicht abgeschlossen werden.</target>
             </trans-unit>
+            <trans-unit id="login.error.access_denied" resname="login.error.access_denied">
+                <source>Your account at the login provider does not have access here. Please contact the site administrator if you need access.</source>
+                <target>Ihr Konto beim Login-Anbieter hat hier keinen Zugang. Wenden Sie sich an die Administration der Website, wenn Sie Zugang benötigen.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

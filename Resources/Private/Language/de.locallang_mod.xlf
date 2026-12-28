@@ -507,6 +507,14 @@
                 <source>Register a signed UserInfo response ("userinfo_signed_response_alg") to protect the claims end to end.</source>
                 <target>Registrieren Sie signierte UserInfo-Antworten („userinfo_signed_response_alg“), um die Claims durchgängig zu schützen.</target>
             </trans-unit>
+            <trans-unit id="list.noMapping" resname="list.noMapping">
+                <source>No user mapping</source>
+                <target>Keine Benutzerzuordnung</target>
+            </trans-unit>
+            <trans-unit id="list.noMapping.description" resname="list.noMapping.description">
+                <source>The provider is not offered anywhere: add a user mapping for frontend or backend users.</source>
+                <target>Der Anbieter wird nirgends angeboten: Fügen Sie eine Benutzerzuordnung für Frontend- oder Backend-Benutzer hinzu.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

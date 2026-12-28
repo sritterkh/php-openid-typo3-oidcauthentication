@@ -3,7 +3,6 @@ CREATE TABLE tx_oidcauthentication_provider (
     title varchar(255) DEFAULT '' NOT NULL,
     provider_type varchar(32) DEFAULT 'generic' NOT NULL,
     account_actions varchar(1) DEFAULT '' NOT NULL,
-    contexts varchar(32) DEFAULT 'frontend' NOT NULL,
     button_label varchar(255) DEFAULT '' NOT NULL,
     issuer varchar(1024) DEFAULT '' NOT NULL,
     discovery_mode varchar(16) DEFAULT 'openid' NOT NULL,
@@ -25,17 +24,29 @@ CREATE TABLE tx_oidcauthentication_provider (
     fetch_userinfo smallint(5) unsigned DEFAULT '1' NOT NULL,
     offline_access_requires_consent smallint(5) unsigned DEFAULT '1' NOT NULL,
     default_max_age int(11) unsigned DEFAULT '0' NOT NULL,
-    provisioning_mode varchar(32) DEFAULT 'create_and_link' NOT NULL,
-    link_by_verified_email smallint(5) unsigned DEFAULT '0' NOT NULL,
-    fe_storage_pid int(11) unsigned DEFAULT '0' NOT NULL,
-    fe_groups varchar(1024) DEFAULT '' NOT NULL,
-    be_groups varchar(1024) DEFAULT '' NOT NULL,
-    claim_mapping text,
-    group_mapping text,
-    group_sync smallint(5) unsigned DEFAULT '0' NOT NULL,
-    be_required_acr varchar(255) DEFAULT '' NOT NULL,
+    frontend_mapping int(11) unsigned DEFAULT '0' NOT NULL,
+    backend_mapping int(11) unsigned DEFAULT '0' NOT NULL,
 
     UNIQUE KEY identifier (identifier)
+);
+
+-- User mappings of a provider, one per context (frontend, backend).
+CREATE TABLE tx_oidcauthentication_mapping (
+    parent int(11) unsigned DEFAULT '0' NOT NULL,
+    context varchar(16) DEFAULT 'frontend' NOT NULL,
+    access_rules text,
+    access_match varchar(8) DEFAULT 'any' NOT NULL,
+    required_acr varchar(255) DEFAULT '' NOT NULL,
+    provisioning_mode varchar(32) DEFAULT 'create_and_link' NOT NULL,
+    link_by_verified_email smallint(5) unsigned DEFAULT '0' NOT NULL,
+    storage_pid int(11) unsigned DEFAULT '0' NOT NULL,
+    fe_groups varchar(1024) DEFAULT '' NOT NULL,
+    be_groups varchar(1024) DEFAULT '' NOT NULL,
+    group_mapping text,
+    group_sync smallint(5) unsigned DEFAULT '0' NOT NULL,
+    claim_mapping text,
+
+    KEY parent (parent, deleted)
 );
 
 -- Without TCA: links are managed by the extension, never edited as records.

@@ -11,6 +11,9 @@ use PHPUnit\Framework\TestCase;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Exception\ProfileViolationException;
 use Sritterkh\OAuth\Jar\Jar;
+use Sritterkh\OidcAuthentication\Configuration\AccessCondition;
+use Sritterkh\OidcAuthentication\Configuration\AccessRules;
+use Sritterkh\OidcAuthentication\Configuration\ContextProvisioning;
 use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
 use Sritterkh\OidcAuthentication\Configuration\LoginContext;
 use Sritterkh\OidcAuthentication\Configuration\ProviderDefinition;
@@ -23,6 +26,9 @@ use Sritterkh\OidcAuthentication\Http\RequestObjects;
 #[CoversClass(ProviderDefinition::class)]
 #[CoversClass(ProvisioningOptions::class)]
 #[CoversClass(GroupMappingRule::class)]
+#[CoversClass(ContextProvisioning::class)]
+#[CoversClass(AccessRules::class)]
+#[CoversClass(AccessCondition::class)]
 final class ProviderDefinitionTest extends TestCase
 {
     /**
@@ -68,19 +74,26 @@ final class ProviderDefinitionTest extends TestCase
         self::assertSame(['phr'], $provider->backendRequiredAcr);
         self::assertSame('https://id.example.com/realms/main', $provider->issuer());
 
+        // The shared values apply to both contexts.
         $options = $provider->provisioning;
-        self::assertSame(ProvisioningMode::Link, $options->mode);
-        self::assertTrue($options->linkByVerifiedEmail);
-        self::assertSame(12, $options->frontendStoragePid);
-        self::assertSame([1, 2], $options->frontendGroups);
-        self::assertSame([3], $options->backendGroups);
-        self::assertSame(['email' => 'email', 'company' => 'org'], $options->claimMapping);
-        self::assertTrue($options->synchronizeGroups);
         self::assertSame('email', $options->usernameClaim);
-        self::assertCount(2, $options->groupMapping);
-        self::assertTrue($options->groupMapping[0]->matches(['groups' => ['editors', 'x']]));
-        self::assertFalse($options->groupMapping[0]->matches(['groups' => 'admins']));
-        self::assertTrue($options->groupMapping[0]->matches(['groups' => 'editors']));
+        foreach ([LoginContext::Frontend, LoginContext::Backend] as $context) {
+            self::assertSame(ProvisioningMode::Link, $options->for($context)->mode);
+            self::assertTrue($options->for($context)->linkByVerifiedEmail);
+            self::assertSame(['email' => 'email', 'company' => 'org'], $options->for($context)->claimMapping);
+            self::assertTrue($options->for($context)->synchronizeGroups);
+            self::assertFalse($options->for($context)->access->isRestricted());
+            self::assertCount(1, $options->for($context)->groupMapping);
+        }
+        self::assertSame(12, $options->frontend->storagePid);
+        self::assertSame([1, 2], $options->frontend->groups);
+        self::assertSame([3], $options->backend->groups);
+        self::assertSame(0, $options->backend->storagePid);
+        self::assertSame(5, $options->frontend->groupMapping[0]->group);
+        self::assertSame(4, $options->backend->groupMapping[0]->group);
+        self::assertTrue($options->backend->groupMapping[0]->matches(['groups' => ['editors', 'x']]));
+        self::assertFalse($options->backend->groupMapping[0]->matches(['groups' => 'admins']));
+        self::assertTrue($options->backend->groupMapping[0]->matches(['groups' => 'editors']));
 
         $rp = $provider->relyingPartyConfiguration('https://www.example.com/_oidcauthentication/company/callback');
         self::assertSame(['https://www.example.com/_oidcauthentication/company/callback'], $rp->client->redirectUris);
@@ -99,14 +112,56 @@ final class ProviderDefinitionTest extends TestCase
         self::assertSame([LoginContext::Frontend], $provider->contexts);
         self::assertFalse($provider->isReadOnly());
         self::assertSame(7, $provider->recordUid);
-        self::assertSame(ProvisioningMode::CreateAndLink, $provider->provisioning->mode);
+        self::assertSame(ProvisioningMode::CreateAndLink, $provider->provisioning->frontend->mode);
         self::assertSame(ProviderType::Generic, $provider->type);
         self::assertFalse($provider->accountActions);
         self::assertTrue(ProviderDefinition::fromArray('kc', ['type' => 'keycloak', 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_YAML)->accountActions);
         self::assertFalse(ProviderDefinition::fromArray('kc', ['type' => 'bare_id', 'account_actions' => false, 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_YAML)->accountActions);
-        self::assertFalse($provider->provisioning->linkByVerifiedEmail);
-        self::assertFalse($provider->provisioning->synchronizeGroups);
-        self::assertSame('given_name', $provider->provisioning->claimMapping['first_name']);
+        self::assertFalse($provider->provisioning->frontend->linkByVerifiedEmail);
+        self::assertFalse($provider->provisioning->frontend->synchronizeGroups);
+        self::assertSame('given_name', $provider->provisioning->backend->claimMapping['first_name']);
+        self::assertTrue($provider->provisioning->backend->access->allows([]), 'without conditions, everybody may sign in');
+    }
+
+    #[Test]
+    public function eachContextHasItsOwnAccessConditionsAndProvisioning(): void
+    {
+        $provider = ProviderDefinition::fromArray('split', [
+            'issuer' => 'https://id.example.com',
+            'client' => ['id' => 'c'],
+            'contexts' => ['frontend', 'backend'],
+            'provisioning' => [
+                'mode' => 'create_and_link',
+                'claim_mapping' => ['email' => 'email'],
+                'group_mapping' => [['claim' => 'groups', 'value' => 'editors', 'backend_group' => 9]],
+                'frontend' => ['storage_pid' => 12, 'access' => [['claim' => 'groups', 'value' => 'members']]],
+                'backend' => [
+                    'mode' => 'link',
+                    'claim_mapping' => ['realName' => 'name'],
+                    'group_mapping' => [['claim' => 'roles', 'value' => 'admin', 'group' => 4]],
+                    'access' => ['match' => 'all', 'rules' => [['claim' => 'groups', 'value' => 'editors'], ['claim' => 'email_verified', 'value' => true], ['claim' => 'acr', 'value' => '*']]],
+                ],
+            ],
+        ], ProviderDefinition::SOURCE_YAML);
+
+        $frontend = $provider->provisioning->frontend;
+        $backend = $provider->provisioning->backend;
+        self::assertSame(ProvisioningMode::CreateAndLink, $frontend->mode);
+        self::assertSame(ProvisioningMode::Link, $backend->mode, 'per-context values replace the shared ones');
+        self::assertSame(['email' => 'email'], $frontend->claimMapping);
+        self::assertSame(['realName' => 'name'], $backend->claimMapping);
+        self::assertSame([4], array_map(static fn($rule): int => $rule->group, $backend->groupMapping), 'a per-context group mapping replaces the shared rules');
+        self::assertSame([], $frontend->groupMapping);
+
+        self::assertTrue($frontend->access->allows(['groups' => ['members', 'x']]));
+        self::assertTrue($frontend->access->allows(['groups' => 'members']));
+        self::assertFalse($frontend->access->allows(['groups' => ['editors']]));
+        self::assertFalse($frontend->access->allows([]));
+
+        self::assertTrue($backend->access->allows(['groups' => ['editors'], 'email_verified' => true, 'acr' => 'phr']));
+        self::assertFalse($backend->access->allows(['groups' => ['editors'], 'email_verified' => false, 'acr' => 'phr']), 'all conditions must be met');
+        self::assertFalse($backend->access->allows(['groups' => ['editors'], 'email_verified' => true, 'acr' => '']), '"*" requires a non-empty claim');
+        self::assertTrue(new AccessCondition('level', '3')->matches(['level' => 3]), 'numbers are compared as text');
     }
 
     #[Test]
@@ -177,7 +232,7 @@ final class ProviderDefinitionTest extends TestCase
         yield 'unknown context' => ['p', ['contexts' => ['api']] + $base, 'invalid context'];
         yield 'required acr not a list' => ['p', ['backend' => ['required_acr' => 'phr']] + $base, 'required_acr'];
         yield 'provisioning not an object' => ['p', ['provisioning' => 'create'] + $base, '"provisioning" of the provider'];
-        yield 'unknown provisioning mode' => ['p', ['provisioning' => ['mode' => 'invite']] + $base, '"provisioning.mode"'];
+        yield 'unknown provisioning mode' => ['p', ['provisioning' => ['mode' => 'invite']] + $base, '"provisioning.frontend.mode"'];
         yield 'protected field' => ['p', ['provisioning' => ['claim_mapping' => ['admin' => 'is_admin']]] + $base, 'cannot be set from claims'];
         yield 'invalid field name' => ['p', ['provisioning' => ['claim_mapping' => ['first name' => 'given_name']]] + $base, 'cannot be set from claims'];
         yield 'claim mapping not strings' => ['p', ['provisioning' => ['claim_mapping' => ['email' => 1]]] + $base, 'must map user fields'];
@@ -186,6 +241,12 @@ final class ProviderDefinitionTest extends TestCase
         yield 'groups not a list' => ['p', ['provisioning' => ['frontend' => ['groups' => 'all']]] + $base, 'list of group IDs'];
         yield 'frontend not an object' => ['p', ['provisioning' => ['frontend' => 'x']] + $base, '"provisioning.frontend" must be an object'];
         yield 'storage pid negative' => ['p', ['provisioning' => ['frontend' => ['storage_pid' => -1]]] + $base, 'non-negative'];
+        yield 'access not a list' => ['p', ['provisioning' => ['backend' => ['access' => 'editors']]] + $base, '"provisioning.backend.access"'];
+        yield 'access rule incomplete' => ['p', ['provisioning' => ['backend' => ['access' => [['claim' => 'groups']]]]] + $base, 'needs "claim" and "value"'];
+        yield 'access match unknown' => ['p', ['provisioning' => ['backend' => ['access' => ['match' => 'some', 'rules' => []]]]] + $base, '"access.match"'];
+        yield 'context group rule incomplete' => ['p', ['provisioning' => ['backend' => ['group_mapping' => [['claim' => 'g', 'value' => 'v']]]]] + $base, 'positive integer'];
+        yield 'context group mapping not a list' => ['p', ['provisioning' => ['backend' => ['group_mapping' => 'x']]] + $base, 'must be a list of rules'];
+        yield 'shared group mapping not a list' => ['p', ['provisioning' => ['group_mapping' => 'x']] + $base, 'must be a list of rules'];
         yield 'unknown type' => ['p', ['type' => 'okta'] + $base, 'unknown type'];
         yield 'account actions not boolean' => ['p', ['account_actions' => 'yes'] + $base, '"account_actions"'];
         yield 'protocol invalid' => ['p', ['issuer' => 'https://id.example.com'], '"client" of the client'];

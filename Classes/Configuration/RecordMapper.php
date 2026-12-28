@@ -5,18 +5,20 @@ declare(strict_types=1);
 namespace Sritterkh\OidcAuthentication\Configuration;
 
 /**
- * Converts a row of tx_oidcauthentication_provider into the provider array schema shared with YAML configuration.
+ * Converts a row of tx_oidcauthentication_provider and its user mappings (tx_oidcauthentication_mapping) into the
+ * provider array schema shared with YAML configuration. The provider is offered in the contexts it has a mapping for.
  */
 final class RecordMapper
 {
     private function __construct() {}
 
     /**
-     * @param array<string, mixed> $row
+     * @param array<string, mixed>       $row
+     * @param list<array<string, mixed>> $mappings rows of tx_oidcauthentication_mapping of the provider (not deleted)
      *
      * @return array<string, mixed>
      */
-    public static function toConfig(array $row): array
+    public static function toConfig(array $row, array $mappings = []): array
     {
         $string = static fn(string $field): string => trim(\is_scalar($row[$field] ?? null) ? (string) $row[$field] : '');
         $int = static fn(string $field): int => (int) $string($field);
@@ -77,7 +79,7 @@ final class RecordMapper
             'title' => $string('title'),
             'type' => $string('provider_type') !== '' ? $string('provider_type') : 'generic',
             'enabled' => $int('hidden') === 0,
-            'contexts' => $list('contexts'),
+            'contexts' => [],
             'button_label' => $string('button_label'),
             'issuer' => $string('issuer'),
             'discovery' => $string('discovery_mode') !== '' ? $string('discovery_mode') : 'openid',
@@ -86,17 +88,20 @@ final class RecordMapper
             'profiles' => $list('profiles'),
             'settings' => $settings,
             'openid_connect' => $openIdConnect,
-            'provisioning' => [
-                'mode' => $string('provisioning_mode') !== '' ? $string('provisioning_mode') : 'create_and_link',
-                'link_by_verified_email' => $int('link_by_verified_email') === 1,
-                'frontend' => ['storage_pid' => $int('fe_storage_pid'), 'groups' => array_map('intval', $list('fe_groups'))],
-                'backend' => ['groups' => array_map('intval', $list('be_groups'))],
-                'claim_mapping' => self::claimMapping($string('claim_mapping')),
-                'group_mapping' => self::groupMapping($string('group_mapping')),
-                'group_sync' => $int('group_sync') === 1 ? 'sync' : 'add',
-            ],
-            'backend' => ['required_acr' => $list('be_required_acr')],
+            'provisioning' => [],
+            'backend' => ['required_acr' => []],
         ];
+        foreach ($mappings as $mapping) {
+            $context = \is_string($mapping['context'] ?? null) ? LoginContext::tryFrom($mapping['context']) : null;
+            if ($context === null || is_numeric($mapping['hidden'] ?? null) && (int) $mapping['hidden'] === 1 || \in_array($context->value, $config['contexts'], true)) {
+                continue;
+            }
+            $config['contexts'][] = $context->value;
+            $config['provisioning'][$context->value] = self::mapping($mapping, $context);
+            if ($context === LoginContext::Backend) {
+                $config['backend']['required_acr'] = self::words(\is_string($mapping['required_acr'] ?? null) ? $mapping['required_acr'] : '');
+            }
+        }
         if ($extensions !== []) {
             $config['extensions'] = $extensions;
         }
@@ -105,6 +110,80 @@ final class RecordMapper
         }
 
         return $config;
+    }
+
+    /**
+     * The provisioning of one context from a mapping record.
+     *
+     * @param array<string, mixed> $mapping
+     *
+     * @return array<string, mixed>
+     */
+    private static function mapping(array $mapping, LoginContext $context): array
+    {
+        $string = static fn(string $field): string => trim(\is_scalar($mapping[$field] ?? null) ? (string) $mapping[$field] : '');
+        $groups = array_map('intval', self::words($string($context === LoginContext::Frontend ? 'fe_groups' : 'be_groups')));
+
+        $block = [
+            'mode' => $string('provisioning_mode') !== '' ? $string('provisioning_mode') : 'create_and_link',
+            'link_by_verified_email' => (int) $string('link_by_verified_email') === 1,
+            'groups' => array_values(array_filter($groups, static fn(int $group): bool => $group > 0)),
+            'access' => ['match' => $string('access_match') === 'all' ? 'all' : 'any', 'rules' => self::accessRules($string('access_rules'))],
+            'group_mapping' => self::contextGroupMapping($string('group_mapping'), $context),
+            'group_sync' => (int) $string('group_sync') === 1 ? 'sync' : 'add',
+        ];
+        if ($context === LoginContext::Frontend) {
+            $block['storage_pid'] = (int) $string('storage_pid');
+        }
+        $claimMapping = self::claimMapping($string('claim_mapping'));
+        if ($claimMapping !== null) {
+            $block['claim_mapping'] = $claimMapping;
+        }
+
+        return $block;
+    }
+
+    /**
+     * Lines of the form "claim = value", e.g. "groups = editors"; "claim = *" requires the claim to be present.
+     *
+     * @return list<array{claim: string, value: string}>
+     */
+    private static function accessRules(string $text): array
+    {
+        $rules = [];
+        foreach (self::split('/\R/', $text) as $line) {
+            if (preg_match('/^\s*([A-Za-z0-9_.:\/-]+)\s*=\s*(.+?)\s*$/', $line, $match) === 1) {
+                $rules[] = ['claim' => $match[1], 'value' => $match[2]];
+            }
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Lines of the form "claim = value => group", e.g. "groups = editors => 4" (also "=> backend:4").
+     *
+     * @return list<array{claim: string, value: string, group: int}>
+     */
+    private static function contextGroupMapping(string $text, LoginContext $context): array
+    {
+        $rules = [];
+        foreach (self::split('/\R/', $text) as $line) {
+            if (preg_match('/^\s*([A-Za-z0-9_.:\/-]+)\s*=\s*(.+?)\s*=>\s*(?:(frontend|backend):)?(\d+)\s*$/', $line, $match) === 1
+                && ($match[3] === '' || $match[3] === $context->value)) {
+                $rules[] = ['claim' => $match[1], 'value' => $match[2], 'group' => (int) $match[4]];
+            }
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function words(string $value): array
+    {
+        return array_values(array_filter(array_map('trim', self::split('/[\s,]+/', $value)), static fn(string $word): bool => $word !== ''));
     }
 
     /**
@@ -132,29 +211,6 @@ final class RecordMapper
         return $mapping === [] ? null : $mapping;
     }
 
-    /**
-     * Lines of the form "claim = value => frontend:3, backend:4", e.g. "groups = editors => backend:4".
-     *
-     * @return list<array{claim: string, value: string, frontend_group?: int, backend_group?: int}>
-     */
-    private static function groupMapping(string $text): array
-    {
-        $rules = [];
-        foreach (self::split('/\R/', $text) as $line) {
-            if (preg_match('/^\s*([A-Za-z0-9_.:\/-]+)\s*=\s*(.+?)\s*=>\s*(.+)$/', $line, $match) !== 1) {
-                continue;
-            }
-            $rule = ['claim' => $match[1], 'value' => $match[2]];
-            foreach (self::split('/\s*,\s*/', trim($match[3])) as $target) {
-                if (preg_match('/^(frontend|backend):(\d+)$/', $target, $group) === 1) {
-                    $rule[$group[1] . '_group'] = (int) $group[2];
-                }
-            }
-            $rules[] = $rule;
-        }
-
-        return $rules;
-    }
 
     /**
      * @return list<string>

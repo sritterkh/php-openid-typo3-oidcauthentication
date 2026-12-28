@@ -25,14 +25,20 @@ A complete example of :file:`config/system/oidcauthentication.yaml`:
         profiles: [oauth21]
         provisioning:
           mode: create_and_link
-          frontend: { storage_pid: 12, groups: [1] }
-          backend: { groups: [2] }
           claim_mapping:
             email: email
             first_name: given_name
-          group_mapping:
-            - { claim: groups, value: editors, backend_group: 4 }
-          group_sync: sync
+          frontend:
+            storage_pid: 12
+            groups: [1]
+          backend:
+            mode: link
+            groups: [2]
+            access:
+              - { claim: groups, value: editors }
+            group_mapping:
+              - { claim: groups, value: admins, group: 4 }
+            group_sync: sync
         backend:
           required_acr: [phr]
 
@@ -79,7 +85,9 @@ General
     :type: list of strings
     :default: [frontend]
 
-    Where the provider is offered: `frontend`, `backend` or both.
+    Where the provider is offered: `frontend`, `backend` or both. Provider
+    records have no such field: they are offered where they have a
+    :ref:`user mapping <configuration-providers-provisioning>`.
 
 ..  confval:: account_actions
     :name: provider-account-actions
@@ -255,7 +263,8 @@ Security
 
     Backend logins must achieve one of these authentication context classes,
     e.g. `[phr]` for phishing-resistant methods (security keys, passkeys) or
-    `[phrh]` for hardware-bound ones.
+    `[phrh]` for hardware-bound ones. In records: field
+    :guilabel:`Required authentication strength` of the backend user mapping.
 
 ..  _configuration-providers-openid-connect:
 
@@ -290,6 +299,43 @@ Users
 
 See :ref:`users` for how these options work together.
 
+Frontend and backend users are configured separately in
+`provisioning.frontend` and `provisioning.backend`. `mode`,
+`link_by_verified_email`, `claim_mapping` and `group_sync` can also be given
+directly below `provisioning`; they then apply to both, unless a context sets
+its own value.
+
+In provider records, each context is a **user mapping** in the tab
+:guilabel:`Users`: :guilabel:`Frontend users (website)` and
+:guilabel:`Backend users (editors)`, each with at most one mapping
+(:guilabel:`Allow frontend logins`, :guilabel:`Allow backend logins`). The
+provider is only offered where it has a mapping. Mapping records contain the options below for their context, the
+access conditions as lines `claim = value` and, for the backend, the required
+authentication strength.
+
+..  confval:: provisioning.<context>.access
+    :name: provider-provisioning-access
+    :type: list of conditions, or object
+    :default: every user of the provider
+
+    Only users whose claims meet these conditions may sign in to the frontend
+    or the backend; others get the error `access_denied`, linked users as well.
+    A condition is `{ claim: groups, value: editors }`: the claim has the value,
+    or is a list containing it. `true`, `false` and numbers are compared as
+    text; the value `*` requires the claim to be present and not empty. A list
+    of conditions requires at least one of them; for all of them, use
+    `{ match: all, rules: [...] }`.
+
+    ..  code-block:: yaml
+
+        provisioning:
+          backend:
+            access:
+              match: all
+              rules:
+                - { claim: groups, value: editors }
+                - { claim: email_verified, value: true }
+
 ..  confval:: provisioning.mode
     :name: provider-provisioning-mode
     :type: string
@@ -297,7 +343,8 @@ See :ref:`users` for how these options work together.
 
     `create_and_link`: use the linked user or create one; `create`: like
     `create_and_link`, but never link existing users by e-mail address;
-    `link`: only users linked before can sign in.
+    `link`: only users linked before can sign in. Per context:
+    `provisioning.frontend.mode`, `provisioning.backend.mode`.
 
 ..  confval:: provisioning.link_by_verified_email
     :name: provider-provisioning-link-by-verified-email
@@ -339,7 +386,8 @@ See :ref:`users` for how these options work together.
 
     User fields set from claims at every login. Fields related to privileges
     (`admin`, `usergroup`, `password`, `disable`, mount points, permissions, …)
-    can never be set from claims. In records: one `field = claim` per line.
+    can never be set from claims. Per context: `provisioning.<context>.claim_mapping`.
+    In records: one `field = claim` per line.
 
 ..  confval:: provisioning.username_claim
     :name: provider-provisioning-username-claim
@@ -353,9 +401,10 @@ See :ref:`users` for how these options work together.
     :name: provider-provisioning-group-mapping
     :type: list of rules
 
-    Each rule grants a group when a claim contains a value:
-    `{ claim: groups, value: editors, frontend_group: 3, backend_group: 4 }`.
-    In records: one `claim = value => frontend:3, backend:4` per line.
+    Each rule grants a group when a claim contains a value. Per context:
+    `provisioning.backend.group_mapping: [{ claim: groups, value: editors, group: 4 }]`;
+    for both in one list: `{ claim: groups, value: editors, frontend_group: 3, backend_group: 4 }`.
+    In records: one `claim = value => 4` per line in the mapping of the context.
 
 ..  confval:: provisioning.group_sync
     :name: provider-provisioning-group-sync

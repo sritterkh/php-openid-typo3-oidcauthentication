@@ -14,7 +14,9 @@ use Sritterkh\OidcAuthentication\Backend\ProviderPreset;
 use Sritterkh\OidcAuthentication\Backend\ProviderPresets;
 use Sritterkh\OidcAuthentication\Backend\RedirectUris;
 use Sritterkh\OidcAuthentication\Command\AssessCommand;
+use Sritterkh\OidcAuthentication\Configuration\LoginContext;
 use Sritterkh\OidcAuthentication\Configuration\ProviderRepository;
+use Sritterkh\OidcAuthentication\Configuration\ProvisioningMode;
 use Sritterkh\OidcAuthentication\Controller\ProviderModuleController;
 use Sritterkh\OidcAuthentication\Environment\Typo3KeyProvider;
 use Sritterkh\OidcAuthentication\Hooks\EncryptSecretsOnSave;
@@ -155,9 +157,14 @@ final class BackendModuleTest extends FunctionalTestCase
         $dataHandler = $this->get(DataHandler::class);
         $dataHandler->start([
             'tx_oidcauthentication_provider' => [
-                'NEW1' => ['pid' => 0, 'identifier' => 'rec', 'title' => 'Record', 'issuer' => 'https://op.test', 'client_id' => 'typo3', 'authentication_method' => 'client_secret_basic', 'client_secret' => 'a-client-secret-with-at-least-32-bytes!'],
+                'NEW1' => ['pid' => 0, 'identifier' => 'rec', 'title' => 'Record', 'issuer' => 'https://op.test', 'client_id' => 'typo3', 'authentication_method' => 'client_secret_basic', 'client_secret' => 'a-client-secret-with-at-least-32-bytes!', 'frontend_mapping' => 'NEW10', 'backend_mapping' => 'NEW11'],
                 'NEW2' => ['pid' => 0, 'identifier' => 'keyed', 'title' => 'Keyed', 'issuer' => 'https://op.test', 'client_id' => 'typo3', 'authentication_method' => 'private_key_jwt', 'client_key' => $pem],
                 'NEW3' => ['pid' => 0, 'identifier' => 'envref', 'title' => 'Env', 'issuer' => 'https://op.test', 'client_id' => 'typo3', 'client_secret' => 'env://OIDC_SECRET'],
+            ],
+            // User mappings as created inline in the provider form.
+            'tx_oidcauthentication_mapping' => [
+                'NEW10' => ['pid' => 0, 'storage_pid' => 2, 'access_rules' => 'groups = members'],
+                'NEW11' => ['pid' => 0, 'provisioning_mode' => 'link', 'access_rules' => "groups = editors\nemail_verified = true", 'access_match' => 'all', 'required_acr' => 'phr'],
             ],
         ], []);
         $dataHandler->process_datamap();
@@ -178,6 +185,15 @@ final class BackendModuleTest extends FunctionalTestCase
         $repository = $this->get(ProviderRepository::class);
         $repository->reset();
         self::assertNotNull($repository->find('keyed'));
+        self::assertSame([], $repository->find('keyed')->contexts, 'without a user mapping, a provider is offered nowhere');
+        $record = $repository->find('rec');
+        self::assertNotNull($record);
+        self::assertSame([LoginContext::Frontend, LoginContext::Backend], $record->contexts);
+        self::assertSame(2, $record->provisioning->frontend->storagePid);
+        self::assertTrue($record->provisioning->frontend->access->allows(['groups' => ['members']]));
+        self::assertSame(ProvisioningMode::Link, $record->provisioning->backend->mode);
+        self::assertFalse($record->provisioning->backend->access->allows(['groups' => ['editors']]), 'all conditions are required');
+        self::assertSame(['phr'], $record->backendRequiredAcr);
         self::assertSame([], array_intersect(['rec', 'keyed', 'envref'], array_keys($repository->errors())));
     }
 

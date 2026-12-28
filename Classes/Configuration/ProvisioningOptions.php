@@ -7,7 +7,26 @@ namespace Sritterkh\OidcAuthentication\Configuration;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 
 /**
- * Rules for creating, linking and updating TYPO3 users from OpenID Connect claims.
+ * Rules for admitting, creating, linking and updating TYPO3 users from OpenID Connect claims, separately for frontend
+ * and backend users ({@see ContextProvisioning}).
+ *
+ * Array schema ("provisioning" of a provider):
+ *
+ * ```yaml
+ * mode: create_and_link            # defaults for both contexts: mode, link_by_verified_email,
+ * claim_mapping: { email: email }  # claim_mapping and group_sync
+ * frontend:
+ *   storage_pid: 12
+ *   groups: [1]
+ *   access: { match: any, rules: [{ claim: groups, value: members }] }
+ *   group_mapping: [{ claim: groups, value: premium, group: 3 }]
+ * backend:
+ *   mode: link
+ *   groups: [2]
+ *   access: [{ claim: groups, value: editors }]
+ * ```
+ *
+ * The shared list "group_mapping" with "frontend_group" and "backend_group" per rule is supported as well.
  */
 final class ProvisioningOptions
 {
@@ -22,28 +41,15 @@ final class ProvisioningOptions
         'category_perms', 'tables_select', 'tables_modify', 'non_exclude_fields', 'explicit_allowdeny',
     ];
 
-    /**
-     * @param array<string, string>  $claimMapping   user field => claim name
-     * @param list<int>              $frontendGroups groups of new frontend users
-     * @param list<int>              $backendGroups  groups of new backend users
-     * @param list<GroupMappingRule> $groupMapping
-     */
     public function __construct(
-        public readonly ProvisioningMode $mode = ProvisioningMode::CreateAndLink,
-        public readonly bool $linkByVerifiedEmail = false,
-        public readonly int $frontendStoragePid = 0,
-        public readonly array $frontendGroups = [],
-        public readonly array $backendGroups = [],
-        public readonly array $claimMapping = ['email' => 'email', 'first_name' => 'given_name', 'last_name' => 'family_name', 'name' => 'name'],
-        public readonly array $groupMapping = [],
-        public readonly bool $synchronizeGroups = false,
+        public readonly ContextProvisioning $frontend = new ContextProvisioning(LoginContext::Frontend),
+        public readonly ContextProvisioning $backend = new ContextProvisioning(LoginContext::Backend),
         public readonly string $usernameClaim = 'preferred_username',
-    ) {
-        foreach (array_keys($claimMapping) as $field) {
-            if (\in_array($field, self::PROTECTED_FIELDS, true) || preg_match('/^[a-z][a-z0-9_]*$/i', $field) !== 1) {
-                throw ConfigurationException::invalid(\sprintf('The user field "%s" cannot be set from claims.', $field));
-            }
-        }
+    ) {}
+
+    public function for(LoginContext $context): ContextProvisioning
+    {
+        return $context === LoginContext::Frontend ? $this->frontend : $this->backend;
     }
 
     /**
@@ -53,19 +59,80 @@ final class ProvisioningOptions
      */
     public static function fromArray(array $config): self
     {
-        $mode = ProvisioningMode::tryFrom(\is_string($config['mode'] ?? null) ? $config['mode'] : ProvisioningMode::CreateAndLink->value)
-            ?? throw ConfigurationException::invalid('"provisioning.mode" must be one of: link, create, create_and_link.');
+        $sharedRules = self::sharedGroupMapping($config['group_mapping'] ?? []);
 
-        $frontend = self::map($config, 'frontend');
-        $backend = self::map($config, 'backend');
+        return new self(
+            self::context(LoginContext::Frontend, $config, $sharedRules),
+            self::context(LoginContext::Backend, $config, $sharedRules),
+            \is_string($config['username_claim'] ?? null) && $config['username_claim'] !== '' ? $config['username_claim'] : 'preferred_username',
+        );
+    }
 
-        $claimMapping = $config['claim_mapping'] ?? null;
+    /**
+     * @param array<string, mixed>   $config
+     * @param list<GroupMappingRule> $sharedRules
+     */
+    private static function context(LoginContext $context, array $config, array $sharedRules): ContextProvisioning
+    {
+        $key = 'provisioning.' . $context->value;
+        $block = $config[$context->value] ?? [];
+        if (!\is_array($block)) {
+            throw ConfigurationException::invalid(\sprintf('"%s" must be an object.', $key));
+        }
+
+        $modeValue = $block['mode'] ?? $config['mode'] ?? ProvisioningMode::CreateAndLink->value;
+        $mode = ProvisioningMode::tryFrom(\is_string($modeValue) ? $modeValue : '')
+            ?? throw ConfigurationException::invalid(\sprintf('"%s.mode" must be one of: link, create, create_and_link.', $key));
+
+        $claimMapping = $block['claim_mapping'] ?? $config['claim_mapping'] ?? null;
         if ($claimMapping !== null && (!\is_array($claimMapping) || array_filter($claimMapping, is_string(...)) !== $claimMapping)) {
-            throw ConfigurationException::invalid('"provisioning.claim_mapping" must map user fields to claim names.');
+            throw ConfigurationException::invalid(\sprintf('"%s.claim_mapping" must map user fields to claim names.', $key));
         }
 
         $rules = [];
-        foreach (\is_array($config['group_mapping'] ?? null) ? $config['group_mapping'] : [] as $rule) {
+        if (isset($block['group_mapping'])) {
+            if (!\is_array($block['group_mapping'])) {
+                throw ConfigurationException::invalid(\sprintf('"%s.group_mapping" must be a list of rules.', $key));
+            }
+            foreach ($block['group_mapping'] as $rule) {
+                if (!\is_array($rule) || !\is_string($rule['claim'] ?? null) || !\is_string($rule['value'] ?? null)) {
+                    throw ConfigurationException::invalid(\sprintf('Every rule of "%s.group_mapping" needs "claim", "value" and "group".', $key));
+                }
+                $rules[] = new GroupMappingRule($rule['claim'], $rule['value'], $context, self::positiveInt($rule['group'] ?? null, $key . '.group_mapping'));
+            }
+        } else {
+            $rules = array_values(array_filter($sharedRules, static fn(GroupMappingRule $rule): bool => $rule->context === $context));
+        }
+
+        $sync = $block['group_sync'] ?? $config['group_sync'] ?? 'add';
+        $link = $block['link_by_verified_email'] ?? $config['link_by_verified_email'] ?? false;
+
+        /** @var array<string, string>|null $claimMapping */
+        return new ContextProvisioning(
+            $context,
+            $mode,
+            $link === true,
+            $context === LoginContext::Frontend ? self::positiveInt($block['storage_pid'] ?? 0, $key . '.storage_pid', allowZero: true) : 0,
+            self::intList($block['groups'] ?? [], $key . '.groups'),
+            $claimMapping ?? ContextProvisioning::DEFAULT_CLAIM_MAPPING,
+            $rules,
+            $sync === 'sync',
+            AccessRules::fromArray($block['access'] ?? null, $key . '.access'),
+        );
+    }
+
+    /**
+     * The shared list with "frontend_group" and/or "backend_group" per rule.
+     *
+     * @return list<GroupMappingRule>
+     */
+    private static function sharedGroupMapping(mixed $mapping): array
+    {
+        if (!\is_array($mapping)) {
+            throw ConfigurationException::invalid('"provisioning.group_mapping" must be a list of rules.');
+        }
+        $rules = [];
+        foreach ($mapping as $rule) {
             if (!\is_array($rule) || !\is_string($rule['claim'] ?? null) || !\is_string($rule['value'] ?? null)) {
                 throw ConfigurationException::invalid('Every "provisioning.group_mapping" rule needs "claim" and "value".');
             }
@@ -77,34 +144,7 @@ final class ProvisioningOptions
             }
         }
 
-        /** @var array<string, string>|null $claimMapping */
-        return new self(
-            $mode,
-            ($config['link_by_verified_email'] ?? false) === true,
-            self::positiveInt($frontend['storage_pid'] ?? 0, 'provisioning.frontend.storage_pid', allowZero: true),
-            self::intList($frontend['groups'] ?? [], 'provisioning.frontend.groups'),
-            self::intList($backend['groups'] ?? [], 'provisioning.backend.groups'),
-            $claimMapping ?? new self()->claimMapping,
-            $rules,
-            ($config['group_sync'] ?? 'add') === 'sync',
-            \is_string($config['username_claim'] ?? null) ? $config['username_claim'] : 'preferred_username',
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     *
-     * @return array<string, mixed>
-     */
-    private static function map(array $config, string $key): array
-    {
-        $value = $config[$key] ?? [];
-        if (!\is_array($value)) {
-            throw ConfigurationException::invalid(\sprintf('"provisioning.%s" must be an object.', $key));
-        }
-
-        /** @var array<string, mixed> $value */
-        return $value;
+        return $rules;
     }
 
     private static function positiveInt(mixed $value, string $key, bool $allowZero = false): int

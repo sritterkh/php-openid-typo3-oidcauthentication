@@ -6,6 +6,7 @@ namespace Sritterkh\OidcAuthentication\Provisioning;
 
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Sritterkh\OidcAuthentication\Configuration\ContextProvisioning;
 use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
 use Sritterkh\OidcAuthentication\Configuration\LoginContext;
 use Sritterkh\OidcAuthentication\Configuration\ProvisioningMode;
@@ -19,8 +20,9 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 /**
  * Resolves, links, creates and updates the TYPO3 user for a validated authentication.
  *
- * Order: existing identity → (optional) user with the same verified e-mail → new user, depending on the provider's
- * provisioning mode. Mapped fields and groups are updated on every login; protected fields never change.
+ * First, the claims must meet the access conditions of the context. Then: existing identity → (optional) user with
+ * the same verified e-mail → new user, depending on the provisioning mode of the context. Mapped fields and groups
+ * are updated on every login; protected fields never change.
  */
 final class UserProvisioner
 {
@@ -40,11 +42,15 @@ final class UserProvisioner
     public function provision(LoginRequest $login): array
     {
         $context = $login->context;
-        $options = $login->provider->provisioning;
+        $options = $login->provider->provisioning->for($context);
         $idToken = $login->result->idToken;
         $claims = $login->result->claims()->all();
         $now = $this->clock->now()->getTimestamp();
         $table = self::table($context);
+
+        if (!$options->access->allows($claims)) {
+            throw new ProvisioningException(ProvisioningException::ACCESS_DENIED, \sprintf('The claims do not meet the access conditions for the %s.', $context->value));
+        }
 
         $uid = $this->identities->findUserUid($context, $idToken->issuer(), $idToken->subject());
         if ($uid !== null) {
@@ -75,7 +81,7 @@ final class UserProvisioner
             throw new ProvisioningException(ProvisioningException::USER_NOT_LINKED, 'The identity is not linked to a user, and the provider does not create users.');
         }
 
-        $user = $this->create($table, $login, $claims, $now);
+        $user = $this->create($table, $login, $options, $claims, $now);
         $this->identities->link($context, $login->provider->identifier, $idToken->issuer(), $idToken->subject(), RecordValue::int($user, 'uid'), $now);
         $this->logger->info('Created {context} user {uid} for {issuer}.', ['context' => $context->value, 'uid' => RecordValue::int($user, 'uid'), 'issuer' => $idToken->issuer()]);
 
@@ -92,21 +98,20 @@ final class UserProvisioner
      *
      * @return array<string, mixed>
      */
-    private function create(string $table, LoginRequest $login, array $claims, int $now): array
+    private function create(string $table, LoginRequest $login, ContextProvisioning $options, array $claims, int $now): array
     {
         $context = $login->context;
-        $options = $login->provider->provisioning;
-        if ($context === LoginContext::Frontend && $options->frontendStoragePid === 0) {
+        if ($context === LoginContext::Frontend && $options->storagePid === 0) {
             throw new ProvisioningException(ProvisioningException::NOT_ALLOWED, 'No storage folder for frontend users is configured.');
         }
 
-        $pid = $context === LoginContext::Frontend ? $options->frontendStoragePid : 0;
-        $groups = self::applyGroupMapping($context === LoginContext::Frontend ? $options->frontendGroups : $options->backendGroups, $options, $claims, $context);
+        $pid = $context === LoginContext::Frontend ? $options->storagePid : 0;
+        $groups = self::applyGroupMapping($options->groups, $options, $claims);
         $record = $this->mappedFields($table, $options, $claims) + [
             'pid' => $pid,
             'crdate' => $now,
             'tstamp' => $now,
-            'username' => $this->uniqueUsername($table, $pid, $context, self::usernameCandidate($options, $claims, $login->result->subject())),
+            'username' => $this->uniqueUsername($table, $pid, $context, self::usernameCandidate($login->provider->provisioning, $claims, $login->result->subject())),
             // A random, never disclosed password: the account is used through OpenID Connect only.
             'password' => $this->passwordHashFactory->getDefaultHashInstance($context === LoginContext::Frontend ? 'FE' : 'BE')->getHashedPassword(bin2hex(random_bytes(32))),
             'usergroup' => implode(',', $groups),
@@ -128,12 +133,12 @@ final class UserProvisioner
      *
      * @return array<string, mixed>
      */
-    private function update(string $table, array $user, ProvisioningOptions $options, array $claims, LoginContext $context): array
+    private function update(string $table, array $user, ContextProvisioning $options, array $claims, LoginContext $context): array
     {
         $changes = $this->mappedFields($table, $options, $claims);
 
         $currentGroups = array_values(array_filter(array_map('intval', explode(',', \is_scalar($user['usergroup'] ?? null) ? (string) $user['usergroup'] : '')), static fn(int $group): bool => $group > 0));
-        $groups = self::applyGroupMapping($currentGroups, $options, $claims, $context);
+        $groups = self::applyGroupMapping($currentGroups, $options, $claims);
         if ($groups !== $currentGroups) {
             $changes['usergroup'] = implode(',', $groups);
         }
@@ -156,7 +161,7 @@ final class UserProvisioner
      *
      * @return array<string, string|int>
      */
-    private function mappedFields(string $table, ProvisioningOptions $options, array $claims): array
+    private function mappedFields(string $table, ContextProvisioning $options, array $claims): array
     {
         $columns = array_keys($this->connectionPool->getConnectionForTable($table)->createSchemaManager()->listTableColumns($table));
         $columns = array_map('strtolower', $columns);
@@ -185,9 +190,9 @@ final class UserProvisioner
      *
      * @return list<int>
      */
-    private static function applyGroupMapping(array $groups, ProvisioningOptions $options, array $claims, LoginContext $context): array
+    private static function applyGroupMapping(array $groups, ContextProvisioning $options, array $claims): array
     {
-        $rules = array_filter($options->groupMapping, static fn(GroupMappingRule $rule): bool => $rule->context === $context);
+        $rules = $options->groupMapping;
         $granted = array_map(static fn(GroupMappingRule $rule): int => $rule->group, array_filter($rules, static fn(GroupMappingRule $rule): bool => $rule->matches($claims)));
         if ($options->synchronizeGroups) {
             $managed = array_map(static fn(GroupMappingRule $rule): int => $rule->group, $rules);
@@ -202,7 +207,7 @@ final class UserProvisioner
      *
      * @return array<string, mixed>|null
      */
-    private function findByVerifiedEmail(string $table, LoginContext $context, ProvisioningOptions $options, array $claims): ?array
+    private function findByVerifiedEmail(string $table, LoginContext $context, ContextProvisioning $options, array $claims): ?array
     {
         $email = $claims['email'] ?? null;
         if (($claims['email_verified'] ?? null) !== true || !\is_string($email) || $email === '') {
@@ -212,8 +217,8 @@ final class UserProvisioner
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
         $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
         $queryBuilder->select('*')->from($table)->where($queryBuilder->expr()->eq('email', $queryBuilder->createNamedParameter($email)));
-        if ($context === LoginContext::Frontend && $options->frontendStoragePid > 0) {
-            $queryBuilder->andWhere($queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($options->frontendStoragePid, Connection::PARAM_INT)));
+        if ($context === LoginContext::Frontend && $options->storagePid > 0) {
+            $queryBuilder->andWhere($queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($options->storagePid, Connection::PARAM_INT)));
         }
         $rows = $queryBuilder->setMaxResults(2)->executeQuery()->fetchAllAssociative();
 

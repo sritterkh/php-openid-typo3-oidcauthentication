@@ -24,7 +24,6 @@ final class RecordMapperTest extends TestCase
             'provider_type' => 'bare_id',
             'account_actions' => '0',
             'hidden' => 0,
-            'contexts' => 'frontend,backend',
             'button_label' => 'Sign in',
             'issuer' => 'https://id.example.com',
             'discovery_mode' => 'auto',
@@ -41,15 +40,35 @@ final class RecordMapperTest extends TestCase
             'fetch_userinfo' => 1,
             'offline_access_requires_consent' => 0,
             'default_max_age' => 3600,
-            'provisioning_mode' => 'link',
-            'link_by_verified_email' => 1,
-            'fe_storage_pid' => 12,
-            'fe_groups' => '1,2',
-            'be_groups' => '3',
-            'claim_mapping' => "email = email\nfirst_name=given_name\ninvalid line",
-            'group_mapping' => "groups = editors => backend:4, frontend:5\nroles = member => frontend:2\nbroken",
-            'group_sync' => 1,
-            'be_required_acr' => 'phr phrh',
+        ], [
+            [
+                'uid' => 7, 'parent' => 3, 'context' => 'frontend', 'hidden' => 0,
+                'access_rules' => "groups = members\nemail_verified = true\ninvalid line",
+                'access_match' => 'all',
+                'provisioning_mode' => 'create_and_link',
+                'link_by_verified_email' => 1,
+                'storage_pid' => 12,
+                'fe_groups' => '1,2',
+                'be_groups' => '9',
+                'group_mapping' => "roles = premium => 2\ngroups = editors => backend:4\nbroken",
+                'group_sync' => 1,
+                'claim_mapping' => "email = email\nfirst_name=given_name\ninvalid line",
+                'required_acr' => 'ignored',
+            ],
+            [
+                'uid' => 8, 'parent' => 3, 'context' => 'backend', 'hidden' => 0,
+                'access_rules' => 'groups = Content Editors',
+                'access_match' => '',
+                'provisioning_mode' => 'link',
+                'link_by_verified_email' => 0,
+                'be_groups' => '3',
+                'group_mapping' => 'groups = admins => backend:5',
+                'group_sync' => 0,
+                'claim_mapping' => '',
+                'required_acr' => 'phr phrh',
+            ],
+            ['uid' => 9, 'parent' => 3, 'context' => 'backend', 'hidden' => 0, 'provisioning_mode' => 'create'],
+            ['uid' => 10, 'parent' => 3, 'context' => 'api', 'hidden' => 0],
         ]);
 
         self::assertSame([
@@ -66,16 +85,24 @@ final class RecordMapperTest extends TestCase
             'settings' => ['pushed_authorization_requests' => false, 'token_signing_algorithms' => ['PS256', 'ES256'], 'max_clock_skew' => 30],
             'openid_connect' => ['fetch_userinfo' => true, 'offline_access_requires_consent' => false, 'default_max_age' => 3600],
             'provisioning' => [
-                'mode' => 'link',
-                'link_by_verified_email' => true,
-                'frontend' => ['storage_pid' => 12, 'groups' => [1, 2]],
-                'backend' => ['groups' => [3]],
-                'claim_mapping' => ['email' => 'email', 'first_name' => 'given_name'],
-                'group_mapping' => [
-                    ['claim' => 'groups', 'value' => 'editors', 'backend_group' => 4, 'frontend_group' => 5],
-                    ['claim' => 'roles', 'value' => 'member', 'frontend_group' => 2],
+                'frontend' => [
+                    'mode' => 'create_and_link',
+                    'link_by_verified_email' => true,
+                    'groups' => [1, 2],
+                    'access' => ['match' => 'all', 'rules' => [['claim' => 'groups', 'value' => 'members'], ['claim' => 'email_verified', 'value' => 'true']]],
+                    'group_mapping' => [['claim' => 'roles', 'value' => 'premium', 'group' => 2]],
+                    'group_sync' => 'sync',
+                    'storage_pid' => 12,
+                    'claim_mapping' => ['email' => 'email', 'first_name' => 'given_name'],
                 ],
-                'group_sync' => 'sync',
+                'backend' => [
+                    'mode' => 'link',
+                    'link_by_verified_email' => false,
+                    'groups' => [3],
+                    'access' => ['match' => 'any', 'rules' => [['claim' => 'groups', 'value' => 'Content Editors']]],
+                    'group_mapping' => [['claim' => 'groups', 'value' => 'admins', 'group' => 5]],
+                    'group_sync' => 'add',
+                ],
             ],
             'backend' => ['required_acr' => ['phr', 'phrh']],
             'account_actions' => false,
@@ -93,10 +120,15 @@ final class RecordMapperTest extends TestCase
         self::assertSame('openid', $config['discovery']);
         self::assertSame(['id' => '', 'authentication' => ['method' => 'auto']], $config['client']);
         self::assertSame(['pushed_authorization_requests' => false], $config['settings']);
-        self::assertIsArray($config['provisioning']);
-        self::assertSame('create_and_link', $config['provisioning']['mode']);
-        self::assertNull($config['provisioning']['claim_mapping']);
-        self::assertSame('add', $config['provisioning']['group_sync']);
+        self::assertSame([], $config['contexts'], 'without mappings, the provider is offered nowhere');
+        self::assertSame([], $config['provisioning']);
+        self::assertSame(['required_acr' => []], $config['backend']);
+
+        $hidden = RecordMapper::toConfig([], [['context' => 'frontend', 'hidden' => 1], ['context' => 'backend', 'hidden' => 0]]);
+        self::assertSame(['backend'], $hidden['contexts'], 'disabled mappings are ignored');
+        self::assertIsArray($hidden['provisioning']);
+        self::assertIsArray($hidden['provisioning']['backend'] ?? null);
+        self::assertSame('create_and_link', $hidden['provisioning']['backend']['mode'] ?? null);
         self::assertArrayNotHasKey('extensions', $config);
     }
 

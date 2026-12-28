@@ -67,12 +67,18 @@ providers:
     provisioning:
       mode: create_and_link
       frontend: { storage_pid: 12, groups: [1] }
-      backend: { groups: [2] }
-      group_mapping:
-        - { claim: groups, value: editors, backend_group: 4 }
+      backend:
+        groups: [2]
+        access: [{ claim: groups, value: editors }]   # who may enter the backend
+        group_mapping:
+          - { claim: groups, value: admins, group: 4 }
     backend:
       required_acr: [phr]
 ```
+
+Frontend and backend users are configured separately: access conditions (claims a user must have, e.g. a group),
+creating or only linking users, groups, field and group mapping. In provider records, these are the **user mappings**
+(at most one for frontend and one for backend users); the provider is offered where it has a mapping.
 
 ## Frontend login
 

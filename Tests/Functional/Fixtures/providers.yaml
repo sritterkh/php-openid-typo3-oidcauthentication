@@ -87,3 +87,20 @@ providers:
       authentication: { method: client_secret_basic, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
     extensions:
       jar: { by_reference: true }
+  gated:
+    contexts: [frontend, backend]
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    provisioning:
+      frontend:
+        storage_pid: 2
+        access: [{ claim: groups, value: members }]
+      backend:
+        groups: [1]
+        access:
+          match: all
+          rules:
+            - { claim: groups, value: editors }
+            - { claim: email_verified, value: true }

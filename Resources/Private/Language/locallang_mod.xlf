@@ -381,6 +381,12 @@
             <trans-unit id="finding.userinfo.signing_available.recommendation" resname="finding.userinfo.signing_available.recommendation">
                 <source>Register a signed UserInfo response ("userinfo_signed_response_alg") to protect the claims end to end.</source>
             </trans-unit>
+            <trans-unit id="list.noMapping" resname="list.noMapping">
+                <source>No user mapping</source>
+            </trans-unit>
+            <trans-unit id="list.noMapping.description" resname="list.noMapping.description">
+                <source>The provider is not offered anywhere: add a user mapping for frontend or backend users.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

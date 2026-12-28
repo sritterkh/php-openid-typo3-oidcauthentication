@@ -32,7 +32,10 @@
                             <tr data-oidcauthentication-provider="{item.definition.identifier}">
                                 <td><core:icon identifier="{item.icon}" size="small" /> <a href="{item.showUrl}">{item.definition.title}</a></td>
                                 <td><code>{item.definition.identifier}</code></td>
-                                <td><f:for each="{item.contexts}" as="context"><span class="badge badge-default"><f:translate key="{ll}context.{context}" /></span> </f:for></td>
+                                <td>
+                                    <f:for each="{item.contexts}" as="context"><span class="badge badge-default"><f:translate key="{ll}context.{context}" /></span> </f:for>
+                                    <f:if condition="{item.contexts}"><f:else><span class="badge badge-warning" title="{f:translate(key: '{ll}list.noMapping.description')}"><f:translate key="{ll}list.noMapping" /></span></f:else></f:if>
+                                </td>
                                 <td><f:translate key="{ll}source.{item.definition.source}" /></td>
                                 <td>
                                     <f:if condition="{item.definition.enabled}">
