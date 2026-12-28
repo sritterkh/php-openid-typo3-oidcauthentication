@@ -14,10 +14,6 @@ security profiles, provider records and configuration as code.**
 
 Part of [php-openid](https://github.com/sritterkh/php-openid). Extension key: `oidcauthentication`.
 
-> [!WARNING]
-> Under development, not yet released. The complete manual is in [`Documentation/`](Documentation/Index.rst) and
-> will be published on [docs.typo3.org](https://docs.typo3.org/p/sritterkh/typo3-oidcauthentication/main/en-us/).
-
 > [!NOTE]
 > This is a read-only split of the php-openid monorepository. Please open issues and pull requests
 > [there](https://github.com/sritterkh/php-openid).
