@@ -24,6 +24,10 @@ Part of [php-openid](https://github.com/sritterkh/php-openid). Extension key: `o
 composer require sritterkh/typo3-oidcauthentication
 ```
 
+Without Composer, install the extension `oidcauthentication` from the
+[TYPO3 Extension Repository](https://extensions.typo3.org/extension/oidcauthentication). The manual is on
+[docs.typo3.org](https://docs.typo3.org/p/sritterkh/typo3-oidcauthentication/main/en-us/).
+
 ## Backend module
 
 **System › OpenID Connect** (administrators):
