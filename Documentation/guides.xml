@@ -15,6 +15,6 @@
     <project title="OIDC Authentication: OpenID Connect for TYPO3"
              release="main"
              version="main"
-             copyright="since 2026 by the php-openid contributors"/>
+             copyright="since 2026 by Steffen Ritter"/>
     <inventory id="t3coreapi" url="https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/"/>
 </guides>

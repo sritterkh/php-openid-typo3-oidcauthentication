@@ -17,7 +17,7 @@ OIDC Authentication: OpenID Connect for TYPO3
     en
 
 :Author:
-    The php-openid contributors
+    Steffen Ritter
 
 :License:
     This document is published under the
