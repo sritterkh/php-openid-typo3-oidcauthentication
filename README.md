@@ -1,7 +1,7 @@
 # OIDC Authentication for TYPO3
 
-**OpenID Connect login for TYPO3 frontend and backend users — secure by default, with pushed authorization requests,
-security profiles, provider records and configuration as code.**
+OpenID Connect login for TYPO3 frontend and backend users. Providers come from backend records or from YAML; pushed
+authorization requests and security profiles are supported.
 
 [![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/sritterkh/php-openid/graph/badge.svg?flag=typo3-oidcauthentication)](https://codecov.io/gh/sritterkh/php-openid?flags[0]=typo3-oidcauthentication)
@@ -35,7 +35,7 @@ Without Composer, install the extension `oidcauthentication` from the
 - all providers from records and YAML, with warnings for invalid providers and the risk of being locked out
 - a section about Bare.ID, a managed identity platform supported by this extension (hide it with the extension setting
   `showBareIdPromotion`)
-- **Add provider** with presets for Keycloak, Microsoft Entra ID, Google, AD FS, Auth0, any other OpenID Provider and Bare.ID
+- *Add provider* with presets for Keycloak, Microsoft Entra ID, Google, AD FS, Auth0, any other OpenID Provider and Bare.ID
 - per provider: the redirect URIs to register, a connection test (discovery and metadata validation), the negotiated
   configuration (client authentication, PAR, PKCE, RFC 9207, signature algorithms), the security grade with
   findings and recommendations, and the public client keys for `private_key_jwt`
@@ -77,14 +77,14 @@ providers:
 ```
 
 Frontend and backend users are configured separately: access conditions (claims a user must have, e.g. a group),
-creating or only linking users, groups, field and group mapping. In provider records, these are the **user mappings**
-(at most one for frontend and one for backend users); the provider is offered where it has a mapping.
+creating or only linking users, groups, field and group mapping. In provider records these are called user mappings
+(at most one for frontend and one for backend users), and a provider is only offered where it has a mapping.
 
 ## Frontend login
 
 Add the site set **OIDC Authentication: OpenID Connect frontend login** (`oidcauthentication/frontend`) to a site. Its endpoints live below
-the base of the site's default language, in a path segment that is `_oidcauthentication` by default — configurable globally
-(extension setting `frontendPathSegment`) and per site (site setting `oidcauthentication.frontend.pathSegment`):
+the base of the site's default language, in a path segment that defaults to `_oidcauthentication`. It can be changed
+globally (extension setting `frontendPathSegment`) and per site (site setting `oidcauthentication.frontend.pathSegment`):
 
 | Endpoint | Purpose |
 |---|---|
@@ -113,20 +113,20 @@ After a failed login, users return with `oidcauthentication_error=<code>` (e.g. 
 `protocol.access_denied`) for a message on the target page. The setting `oidcauthentication.frontend.providers` limits a site
 to some providers.
 
-How it works: the callback validates the response completely (state, PKCE, issuer, ID token, nonce) and only then
-hands the result to TYPO3's own login, which creates the session — no session fixation, no password involved. Pending
-logins are kept in an encrypted, HttpOnly, SameSite=Lax cookie.
+Under the hood, the callback validates the whole response (state, PKCE, issuer, ID token, nonce) before it hands the
+result to TYPO3's own login, which then creates the session. That leaves no room for session fixation, and no password
+is involved. Pending logins are kept in an encrypted, HttpOnly, SameSite=Lax cookie.
 
 ## Backend login
 
-Providers with the context `backend` appear on TYPO3's login screen as **Single sign-on**. Register
+Providers with the context `backend` show up on TYPO3's login screen as *Single sign-on*. Register
 `https://<host>/typo3/oidcauthentication/<provider>/callback` as redirect URI. After the provider's response is validated,
 TYPO3's own backend login takes over: rate limiting, multi-factor authentication configured in TYPO3, and session
 handling apply as usual. Users created through OpenID Connect are never administrators.
 
 - `backend.required_acr`: require an authentication strength, e.g. `[phr]` for phishing-resistant methods
   (security keys, passkeys); backend logins without it are refused.
-- Extension setting **Backend password login**: `allowed` (default), `groups` (members of backend groups marked
+- Extension setting *Backend password login*: `allowed` (default), `groups` (members of backend groups marked
   "Require OpenID Connect login", also through subgroups, can no longer use passwords) or `disabled` (password logins
   are refused for everyone, and the password form is removed).
 
@@ -137,20 +137,20 @@ handling apply as usual. Users created through OpenID Connect are never administ
 
 ## Logout
 
-- **RP-initiated logout:** the logout link of the content element (and `StepUp::logoutUrl()`) ends the TYPO3 session
-  and then the session at the provider; the user returns to the return URL.
-- **Back-channel and front-channel logout:** when the user logs out at the provider (or another application), the
-  provider notifies TYPO3; the matching frontend and backend sessions end on their next request. Sessions are
-  matched by the provider's session ID (`sid`) or subject, recorded in `tx_oidcauthentication_session` (hashes only).
+- RP-initiated logout: the logout link of the content element (and `StepUp::logoutUrl()`) ends the TYPO3 session,
+  then the session at the provider, and sends the user back to the return URL.
+- Back-channel and front-channel logout: if the user logs out at the provider or in another application, the provider
+  notifies TYPO3 and the matching frontend and backend sessions end with their next request. Sessions are matched by
+  the provider's session ID (`sid`) or the subject, recorded in `tx_oidcauthentication_session` (hashes only).
 
 The module lists all URIs to register. Backend-only providers use
 `https://<host>/typo3/oidcauthentication/<provider>/backchannel-logout`.
 
 ## Step-up for sensitive actions
 
-Extensions can require a stronger or fresher authentication than the session has — e.g. a security key before
-changing bank details. The provider of the session is asked to authenticate the *same* user again; the result is
-applied to the session only if issuer and subject match.
+Extensions can require a stronger or more recent authentication than the session has, for example a security key
+before bank details are changed. The provider of the session is asked to authenticate the same user again, and the
+result only counts for the session if issuer and subject match.
 
 ```php
 use Sritterkh\OpenIdConnect\Request\EapAcr;
@@ -165,8 +165,8 @@ if (!$this->stepUp->isSatisfied($request, $requirement)) {
 }
 ```
 
-In Fluid: `{oidcauthentication:stepUp.satisfied(acr: 'phr', maxAge: 600)}` and `{oidcauthentication:stepUp.url(acr: 'phr')}`. Works in
-the frontend and the backend; `$stepUp->state($request)` tells how the user authenticated (`acr`, `amr`,
+In Fluid: `{oidcauthentication:stepUp.satisfied(acr: 'phr', maxAge: 600)}` and `{oidcauthentication:stepUp.url(acr: 'phr')}`.
+This works in the frontend and the backend. `$stepUp->state($request)` tells how the user authenticated (`acr`, `amr`,
 `auth_time`).
 
 ## Account actions (Bare.ID, Keycloak)
