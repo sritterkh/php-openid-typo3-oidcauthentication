@@ -6,7 +6,12 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 
 ## [1.2.0] - 2026-12-29
 
-No changes; released together with the other packages of php-openid.
+Released because `sritterkh/integration-kit` 1.2.0 is required; no changes of its own.
+
+### Changed
+
+- Other php-openid packages are required with version ranges (e.g. `^1.1`) instead of the same version: a release
+  tag only releases the packages it changes and their dependents.
 
 ## [1.1.0] - 2026-12-29
 
