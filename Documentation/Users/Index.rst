@@ -9,13 +9,13 @@ Users
 Who may sign in
 ===============
 
-Every user of a provider may sign in, unless the context (frontend or
-backend) has :confval:`access conditions <provider-provisioning-access>`:
-then the claims of the user must meet them, e.g. membership of the group
-`editors` for the backend. The conditions are checked at every login, before
-a user is looked up or created; a user who no longer meets them is refused
-with `access_denied` although linked. In provider records, the conditions are
-part of the user mapping of the context.
+Every user of a provider may sign in unless the context (frontend or backend)
+has :confval:`access conditions <provider-provisioning-access>`. In that case
+the user's claims have to meet them, for example membership of the group
+`editors` for the backend. The conditions are checked at every login, before a
+user is looked up or created. A linked user who no longer meets them is
+refused with `access_denied`. In provider records, the conditions belong to
+the user mapping of the context.
 
 ..  _users-linking:
 
@@ -23,16 +23,17 @@ How users are found
 ===================
 
 A user at a provider is identified by the provider's issuer and the subject
-(`sub`) — never by the e-mail address or username alone, which can change or be
-reassigned. Links are stored in the table `tx_oidcauthentication_identity`, separately
-for frontend and backend users. At every login:
+(`sub`). The e-mail address or username alone is never used, since both can
+change or be reassigned. Links are stored in the table
+`tx_oidcauthentication_identity`, separately for frontend and backend users.
+At every login:
 
 #.  If the identity is linked, that TYPO3 user is used. Disabled, expired or
     not yet active users cannot log in. If the linked user was deleted, the
     link is removed and the login continues as a first login.
 #.  Otherwise, with :confval:`link_by_verified_email
     <provider-provisioning-link-by-verified-email>`, an existing user with the
-    same verified e-mail address is linked — only if exactly one user has it
+    same verified e-mail address is linked, provided exactly one user has it
     (in the frontend: in the storage folder).
 #.  Otherwise, depending on :confval:`provisioning.mode
     <provider-provisioning-mode>`, a new user is created or the login is
@@ -52,12 +53,12 @@ provider, issuer, subject, the time of linking and of the last login. All
 links are listed in the table :guilabel:`Single sign-on identity` of the
 :guilabel:`List` module on the root page.
 
-*   **Unlink:** delete the identity. The next login with it is a first login
-    again (a new user, linking by e-mail address or `user_not_linked`).
-*   **Link manually:** add an identity to the user record, select the provider
-    and enter the subject (`sub`) of the user at the provider; the issuer is
-    taken from the provider. An identity can only be linked to one user; the
-    record is not saved otherwise.
+*   To unlink, delete the identity. The next login with it counts as a first
+    login again (a new user, linking by e-mail address or `user_not_linked`).
+*   To link manually, add an identity to the user record, select the provider
+    and enter the subject (`sub`) of the user at the provider. The issuer comes
+    from the provider. An identity can only be linked to one user, otherwise
+    the record is not saved.
 
 ..  warning::
     Whoever signs in with a linked identity uses the TYPO3 user. Only

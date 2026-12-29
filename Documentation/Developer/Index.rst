@@ -9,10 +9,10 @@ For developers
 Step-up authentication
 ======================
 
-Sensitive actions can require a stronger or fresher authentication than the
-session has — e.g. a security key before changing bank details. The provider
-of the session authenticates the *same* user again; the result is applied to
-the session only if issuer and subject match.
+Sensitive actions can require a stronger or more recent authentication than
+the session has, for example a security key before bank details are changed.
+The provider of the session authenticates the same user again, and the result
+only counts for the session if issuer and subject match.
 
 ..  code-block:: php
     :caption: EXT:my_extension/Classes/Controller/BankDetailsController.php

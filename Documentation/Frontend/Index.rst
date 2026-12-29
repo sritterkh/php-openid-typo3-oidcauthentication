@@ -64,9 +64,9 @@ URL. Sessions created without OpenID Connect use TYPO3's regular logout.
 
 When the user logs out at the provider or in another application, providers
 supporting back-channel or front-channel logout notify TYPO3. The matching
-sessions — frontend and backend — end with their next request. They are found
-by the provider's session ID or the user's subject; the table
-`tx_oidcauthentication_session` stores hashes of these values only.
+frontend and backend sessions end with their next request. They are found by
+the provider's session ID or the user's subject; the table
+`tx_oidcauthentication_session` only stores hashes of these values.
 
 ..  _frontend-content-element:
 
@@ -81,8 +81,8 @@ logout button. Override the template with the site setting
 
 The template includes a small stylesheet
 (:file:`EXT:oidcauthentication/Resources/Public/Css/Login.css`). Its colors
-derive from the text color of the site, so it fits light and dark themes; the
-custom properties `--oidcauthentication-*` adjust it:
+are derived from the text color of the site, so it works with light and dark
+themes. Adjust it with the custom properties `--oidcauthentication-*`:
 
 ..  code-block:: css
 

@@ -226,8 +226,8 @@ Security
     :type: object
     :default: not enabled
 
-    Binds the tokens to a key TYPO3 generates for every login (DPoP, RFC 9449),
-    so stolen tokens are useless. `required: false` accepts bearer tokens from
+    Binds the tokens to a key TYPO3 generates for every login (DPoP, RFC 9449);
+    a stolen token can't be used without that key. `required: false` accepts bearer tokens from
     providers without DPoP support. Backend module: :guilabel:`Sender-constrained
     tokens with DPoP`.
 
@@ -315,13 +315,13 @@ Frontend and backend users are configured separately in
 directly below `provisioning`; they then apply to both, unless a context sets
 its own value.
 
-In provider records, each context is a **user mapping** in the tab
+In provider records, each context is a *user mapping* in the tab
 :guilabel:`Users`: :guilabel:`Frontend users (website)` and
 :guilabel:`Backend users (editors)`, each with at most one mapping
 (:guilabel:`Allow frontend logins`, :guilabel:`Allow backend logins`). The
-provider is only offered where it has a mapping. Mapping records contain the options below for their context, the
-access conditions as lines `claim = value` and, for the backend, the required
-authentication strength.
+provider is only offered where it has a mapping. A mapping record holds the
+options below for its context, the access conditions as lines `claim = value`
+and, for the backend, the required authentication strength.
 
 ..  _configuration-providers-claims:
 

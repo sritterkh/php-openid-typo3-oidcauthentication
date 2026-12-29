@@ -28,12 +28,12 @@ Protocol
 TYPO3 integration
 =================
 
-*   The callback is validated completely before TYPO3's login runs; the
+*   The callback is fully validated before TYPO3's login runs. The
     authentication service only accepts the user resolved for this validated
     response, and only within the same request. It never reads submitted
     form data.
-*   Every login starts a fresh session (no session fixation, no mix-up with a
-    session of another user).
+*   Every login starts a new session, which rules out session fixation and
+    mix-ups with another user's session.
 *   Pending logins are kept in an encrypted, integrity-protected cookie
     (`HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS), single-use, expiring, with
     a key derived from the TYPO3 encryption key for this purpose only.

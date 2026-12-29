@@ -29,9 +29,9 @@ OIDC Authentication: OpenID Connect for TYPO3
 
 ----
 
-Single sign-on for TYPO3 frontend and backend users with OpenID Connect —
-secure by default, with pushed authorization requests, security profiles,
-step-up authentication and a backend module that assesses every provider.
+Single sign-on with OpenID Connect for TYPO3 frontend and backend users. It
+supports pushed authorization requests, security profiles and step-up
+authentication, and its backend module rates the security of each provider.
 
 ----
 

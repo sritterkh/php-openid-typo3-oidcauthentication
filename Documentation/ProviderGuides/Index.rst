@@ -4,11 +4,11 @@
 Provider guides
 ===============
 
-For every provider, the steps are the same: register TYPO3 as a client at the
+The steps are the same for every provider. Register TYPO3 as a client at the
 provider, add the provider in :guilabel:`System > OpenID Connect` with the
 matching preset, and register the redirect URIs shown in the module. The
-strongest protocol options are negotiated automatically; the module shows the
-result and a security grade.
+protocol options are negotiated automatically, and the module shows what was
+chosen along with a security grade.
 
 ..  contents::
     :local:
@@ -23,9 +23,9 @@ Keycloak
     :guilabel:`Client authentication` and the :guilabel:`Standard flow`.
 #.  Add the redirect URIs shown in the TYPO3 module to
     :guilabel:`Valid redirect URIs`.
-#.  Copy the secret from the :guilabel:`Credentials` tab — or choose
-    :guilabel:`Signed JWT` there and register the public keys shown in the
-    TYPO3 module for `private_key_jwt`.
+#.  Copy the secret from the :guilabel:`Credentials` tab. Alternatively,
+    choose :guilabel:`Signed JWT` there and register the public keys shown in
+    the TYPO3 module for `private_key_jwt`.
 #.  In TYPO3, choose the preset :guilabel:`Keycloak` and enter the issuer
     :samp:`https://{host}/realms/{realm}`, the client ID and the secret.
 
@@ -49,7 +49,7 @@ Microsoft Entra ID
 #.  In the Microsoft Entra admin center, open
     :guilabel:`App registrations > New registration`. Add the redirect URIs
     shown in the TYPO3 module as platform :guilabel:`Web`.
-#.  Create a client secret under :guilabel:`Certificates & secrets` — or
+#.  Create a client secret under :guilabel:`Certificates & secrets`, or
     upload a certificate for `private_key_jwt`.
 #.  Add the optional claims `email`, `given_name` and `family_name` under
     :guilabel:`Token configuration` if you map them.
