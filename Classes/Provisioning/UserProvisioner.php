@@ -6,6 +6,7 @@ namespace Sritterkh\OidcAuthentication\Provisioning;
 
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Sritterkh\IntegrationKit\Claims\ClaimSet;
 use Sritterkh\OidcAuthentication\Configuration\ContextProvisioning;
 use Sritterkh\OidcAuthentication\Configuration\GroupMappingRule;
 use Sritterkh\OidcAuthentication\Configuration\LoginContext;
@@ -44,7 +45,7 @@ final class UserProvisioner
         $context = $login->context;
         $options = $login->provider->provisioning->for($context);
         $idToken = $login->result->idToken;
-        $claims = $login->result->claims()->all();
+        $claims = ClaimSet::fromResult($login->result);
         $now = $this->clock->now()->getTimestamp();
         $table = self::table($context);
 
@@ -94,11 +95,10 @@ final class UserProvisioner
     }
 
     /**
-     * @param array<string, mixed> $claims
      *
      * @return array<string, mixed>
      */
-    private function create(string $table, LoginRequest $login, ContextProvisioning $options, array $claims, int $now): array
+    private function create(string $table, LoginRequest $login, ContextProvisioning $options, ClaimSet $claims, int $now): array
     {
         $context = $login->context;
         if ($context === LoginContext::Frontend && $options->storagePid === 0) {
@@ -129,11 +129,10 @@ final class UserProvisioner
 
     /**
      * @param array<string, mixed> $user
-     * @param array<string, mixed> $claims
      *
      * @return array<string, mixed>
      */
-    private function update(string $table, array $user, ContextProvisioning $options, array $claims, LoginContext $context): array
+    private function update(string $table, array $user, ContextProvisioning $options, ClaimSet $claims, LoginContext $context): array
     {
         $changes = $this->mappedFields($table, $options, $claims);
 
@@ -157,18 +156,17 @@ final class UserProvisioner
     /**
      * Values of mapped fields that exist in the table and are not protected.
      *
-     * @param array<string, mixed> $claims
      *
      * @return array<string, string|int>
      */
-    private function mappedFields(string $table, ContextProvisioning $options, array $claims): array
+    private function mappedFields(string $table, ContextProvisioning $options, ClaimSet $claims): array
     {
         $columns = array_keys($this->connectionPool->getConnectionForTable($table)->createSchemaManager()->listTableColumns($table));
         $columns = array_map('strtolower', $columns);
 
         $fields = [];
         foreach ($options->claimMapping as $field => $claim) {
-            $value = $claims[$claim] ?? null;
+            $value = $claims->get($claim);
             if (\in_array($field, ProvisioningOptions::PROTECTED_FIELDS, true) || !\in_array(strtolower($field), $columns, true)) {
                 continue;
             }
@@ -186,11 +184,10 @@ final class UserProvisioner
      * Adds groups whose rules match; with group synchronisation, removes mapped groups whose rules no longer match.
      *
      * @param list<int>            $groups
-     * @param array<string, mixed> $claims
      *
      * @return list<int>
      */
-    private static function applyGroupMapping(array $groups, ContextProvisioning $options, array $claims): array
+    private static function applyGroupMapping(array $groups, ContextProvisioning $options, ClaimSet $claims): array
     {
         $rules = $options->groupMapping;
         $granted = array_map(static fn(GroupMappingRule $rule): int => $rule->group, array_filter($rules, static fn(GroupMappingRule $rule): bool => $rule->matches($claims)));
@@ -203,14 +200,13 @@ final class UserProvisioner
     }
 
     /**
-     * @param array<string, mixed> $claims
      *
      * @return array<string, mixed>|null
      */
-    private function findByVerifiedEmail(string $table, LoginContext $context, ContextProvisioning $options, array $claims): ?array
+    private function findByVerifiedEmail(string $table, LoginContext $context, ContextProvisioning $options, ClaimSet $claims): ?array
     {
-        $email = $claims['email'] ?? null;
-        if (($claims['email_verified'] ?? null) !== true || !\is_string($email) || $email === '') {
+        $email = $claims->get('email');
+        if ($claims->get('email_verified') !== true || !\is_string($email) || $email === '') {
             return null;
         }
 
@@ -253,11 +249,10 @@ final class UserProvisioner
     }
 
     /**
-     * @param array<string, mixed> $claims
      */
-    private static function usernameCandidate(ProvisioningOptions $options, array $claims, string $subject): string
+    private static function usernameCandidate(ProvisioningOptions $options, ClaimSet $claims, string $subject): string
     {
-        $candidate = $claims[$options->usernameClaim] ?? $claims['preferred_username'] ?? $claims['email'] ?? null;
+        $candidate = $claims->get($options->usernameClaim) ?? $claims->get('preferred_username') ?? $claims->get('email');
         $candidate = \is_string($candidate) && $candidate !== '' ? $candidate : 'oidc-' . substr(hash('sha256', $subject), 0, 16);
         $candidate = mb_strtolower((string) preg_replace('/[^\p{L}\p{N}@._-]+/u', '', $candidate));
 

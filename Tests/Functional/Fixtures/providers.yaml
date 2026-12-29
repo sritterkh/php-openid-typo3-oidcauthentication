@@ -104,3 +104,18 @@ providers:
           rules:
             - { claim: groups, value: editors }
             - { claim: email_verified, value: true }
+  roles:
+    contexts: [frontend]
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    scopes: [profile, email]
+    provisioning:
+      frontend:
+        storage_pid: 2
+        groups: [1]
+        access: [{ claim: 'access_token:realm_access.roles', value: member }]
+        claim_mapping: { email: email, city: 'userinfo:locality' }
+      group_mapping:
+        - { claim: 'access_token:realm_access.roles', value: editor, frontend_group: 2 }

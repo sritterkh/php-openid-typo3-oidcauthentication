@@ -42,4 +42,14 @@ final class ContextProvisioning
             }
         }
     }
+
+    /**
+     * The claims referenced by access conditions, group and field mapping.
+     *
+     * @return list<string>
+     */
+    public function claimReferences(): array
+    {
+        return [...$this->access->references(), ...array_values($this->claimMapping), ...array_map(static fn(GroupMappingRule $rule): string => $rule->claim, $this->groupMapping)];
+    }
 }

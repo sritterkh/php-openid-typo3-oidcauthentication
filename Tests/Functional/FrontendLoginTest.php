@@ -64,7 +64,7 @@ final class FrontendLoginTest extends FunctionalTestCase
         parent::setUp();
 
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Database/pages.csv');
-        $this->writeSiteConfiguration(['company', 'linkonly', 'byemail', 'synced', 'backendonly', 'gated']);
+        $this->writeSiteConfiguration(['company', 'linkonly', 'byemail', 'synced', 'backendonly', 'gated', 'roles']);
         // Every test has its own provider with fresh keys; metadata and keys cached by earlier tests must not be used.
         $this->get(CacheManager::class)->getCache('oidcauthentication')->flush();
 
@@ -75,6 +75,7 @@ final class FrontendLoginTest extends FunctionalTestCase
                 self::BASE . '/_oidcauthentication/byemail/callback',
                 self::BASE . '/_oidcauthentication/synced/callback',
                 self::BASE . '/_oidcauthentication/gated/callback',
+                self::BASE . '/_oidcauthentication/roles/callback',
             ])
             ->addUser('alice', [
                 'email' => 'alice@example.org',
@@ -150,6 +151,29 @@ final class FrontendLoginTest extends FunctionalTestCase
         self::assertSame('/account?oidcauthentication_error=access_denied', $response->getHeaderLine('Location'));
         self::assertStringNotContainsString('fe_typo_user=', $response->getHeaderLine('Set-Cookie'));
         self::assertCount(1, $this->rows('fe_users'));
+    }
+
+    #[Test]
+    public function mappingsReadClaimsOfTheAccessTokenAndTheUserInfoResponse(): void
+    {
+        $this->provider
+            ->issueJwtAccessTokens(['alice' => ['realm_access' => ['roles' => ['member', 'editor']]]])
+            ->addUserInfoClaims('alice', ['locality' => 'Berlin']);
+
+        self::assertSame('/account', $this->login('roles', '/account')->getHeaderLine('Location'));
+
+        $user = $this->rows('fe_users')[0];
+        self::assertSame('1,2', $user['usergroup'], 'the group mapped from the roles in the access token');
+        self::assertSame('Berlin', $user['city'], 'the field mapped from the UserInfo response');
+    }
+
+    #[Test]
+    public function accessConditionsOnTheAccessTokenRefuseUsersWithoutTheRole(): void
+    {
+        $this->provider->issueJwtAccessTokens(['alice' => ['realm_access' => ['roles' => ['guest']]]]);
+
+        self::assertSame('/account?oidcauthentication_error=access_denied', $this->login('roles', '/account')->getHeaderLine('Location'));
+        self::assertCount(0, $this->rows('fe_users'));
     }
 
     #[Test]

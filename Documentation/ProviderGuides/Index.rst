@@ -35,6 +35,12 @@ For :confval:`backend.required_acr <provider-backend-required-acr>`, map the
 conditions on the level. :ref:`Account actions <developer-account-actions>`
 are available for the required actions enabled in the realm.
 
+Keycloak puts realm and client roles only into the access token. Refer to them
+as `access_token:realm_access.roles` or
+`access_token:resource_access.{client}.roles` in access conditions and group
+mappings (:ref:`configuration-providers-claims`), or add a mapper that copies
+them into the ID token.
+
 ..  _provider-guides-entra-id:
 
 Microsoft Entra ID

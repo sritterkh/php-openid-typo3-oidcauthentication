@@ -150,13 +150,13 @@
                 <source>Field mapping</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.claim_mapping.description">
-                <source>One line per field: &quot;field = claim&quot;. Privilege-related fields (admin, password, mounts, …) can never be set.</source>
+                <source>One line per field: &quot;field = claim&quot;. Privilege-related fields (admin, password, mounts, …) can never be set. Claims of one source: &quot;id_token:…&quot;, &quot;userinfo:…&quot; or &quot;access_token:…&quot; (JWT access tokens); nested claims with dots, e.g. &quot;access_token:realm_access.roles&quot;.</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.group_mapping">
                 <source>Group mapping</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.group_mapping.description">
-                <source>One line per rule: &quot;claim = value =&gt; frontend:UID, backend:UID&quot;.</source>
+                <source>One line per rule: &quot;claim = value =&gt; frontend:UID, backend:UID&quot;. Claims of one source: &quot;id_token:…&quot;, &quot;userinfo:…&quot; or &quot;access_token:…&quot; (JWT access tokens); nested claims with dots, e.g. &quot;access_token:realm_access.roles&quot;.</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.group_sync">
                 <source>Synchronise groups</source>
@@ -282,7 +282,7 @@
                 <source>Access conditions</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_mapping.access_rules.description" resname="tx_oidcauthentication_mapping.access_rules.description">
-                <source>Only users whose claims meet these conditions may sign in; empty: every user of the provider. One condition per line: "claim = value", e.g. "groups = editors" (also matches lists) or "email_verified = true"; "claim = *" requires the claim to be present.</source>
+                <source>Only users whose claims meet these conditions may sign in; empty: every user of the provider. One condition per line: "claim = value", e.g. "groups = editors" (also matches lists) or "email_verified = true"; "claim = *" requires the claim to be present. Claims of one source: "id_token:…", "userinfo:…" or "access_token:…" (JWT access tokens); nested claims with dots, e.g. "access_token:realm_access.roles".</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_mapping.access_match" resname="tx_oidcauthentication_mapping.access_match">
                 <source>Conditions to meet</source>
@@ -330,7 +330,7 @@
                 <source>Group mapping</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_mapping.group_mapping.description" resname="tx_oidcauthentication_mapping.group_mapping.description">
-                <source>One rule per line: "claim = value =&gt; group UID", e.g. "groups = editors =&gt; 4".</source>
+                <source>One rule per line: "claim = value =&gt; group UID", e.g. "groups = editors =&gt; 4". Claims of one source: "id_token:…", "userinfo:…" or "access_token:…" (JWT access tokens); nested claims with dots, e.g. "access_token:realm_access.roles".</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_mapping.group_sync" resname="tx_oidcauthentication_mapping.group_sync">
                 <source>Synchronise groups</source>
@@ -342,7 +342,7 @@
                 <source>Field mapping</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_mapping.claim_mapping.description" resname="tx_oidcauthentication_mapping.claim_mapping.description">
-                <source>One line per field: "field = claim"; empty: e-mail address and names from the standard claims. Privilege-related fields (admin, password, mounts, …) can never be set.</source>
+                <source>One line per field: "field = claim"; empty: e-mail address and names from the standard claims. Privilege-related fields (admin, password, mounts, …) can never be set. Claims of one source: "id_token:…", "userinfo:…" or "access_token:…" (JWT access tokens); nested claims with dots, e.g. "access_token:realm_access.roles".</source>
             </trans-unit>
             <trans-unit id="tx_oidcauthentication_provider.frontend_mapping" resname="tx_oidcauthentication_provider.frontend_mapping">
                 <source>Frontend users (website)</source>

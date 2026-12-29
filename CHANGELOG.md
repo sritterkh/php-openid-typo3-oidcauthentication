@@ -4,6 +4,14 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Claims from one source in access conditions, mappings and the username claim: `id_token:…`, `userinfo:…` and
+  `access_token:…` (access tokens issued as JWT, read automatically when referenced), nested claims with dots, e.g.
+  `access_token:realm_access.roles`.
+
 ## [1.0.0] - 2026-12-28
 
 First stable release.

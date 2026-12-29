@@ -292,6 +292,16 @@ OpenID Connect
 
     Add `prompt=consent` when `offline_access` is requested.
 
+..  confval:: openid_connect.access_token_claims
+    :name: provider-access-token-claims
+    :type: boolean
+    :default: true if a mapping refers to `access_token:…`, otherwise false
+
+    Read the claims of the access token after login, see
+    :ref:`configuration-providers-claims`. Only access tokens issued as JWT
+    (RFC 9068) have claims for TYPO3; they are verified with the keys of the
+    provider (signature, issuer, expiry, type).
+
 ..  _configuration-providers-provisioning:
 
 Users
@@ -312,6 +322,46 @@ In provider records, each context is a **user mapping** in the tab
 provider is only offered where it has a mapping. Mapping records contain the options below for their context, the
 access conditions as lines `claim = value` and, for the backend, the required
 authentication strength.
+
+..  _configuration-providers-claims:
+
+Claims
+------
+
+Access conditions, field mapping, group mapping and the username claim name a
+claim. By default, the claims of the ID token and the UserInfo response are
+combined; the UserInfo response takes precedence. A prefix takes the claim from
+one source:
+
+`id_token:groups`
+    The claim of the ID token only.
+
+`userinfo:groups`
+    The claim of the UserInfo response only.
+
+`access_token:roles`
+    The claim of the access token, e.g. roles that Keycloak (`realm_access`,
+    `resource_access`) or Microsoft Entra ID (`roles`) put only into the access
+    token. Available if the provider issues access tokens as JWT; TYPO3 then
+    reads them automatically (:confval:`openid_connect.access_token_claims
+    <provider-access-token-claims>`).
+
+Nested claims are addressed with dots: `access_token:realm_access.roles`. A claim
+whose name contains dots itself, such as a URL, takes precedence.
+
+..  code-block:: yaml
+
+    provisioning:
+      backend:
+        access:
+          - { claim: 'access_token:realm_access.roles', value: typo3-editor }
+        group_mapping:
+          - { claim: 'access_token:resource_access.typo3.roles', value: admin, group: 4 }
+        claim_mapping:
+          city: 'userinfo:locality'
+
+In mapping records, the same references are used in the lines, e.g.
+`access_token:realm_access.roles = typo3-editor`.
 
 ..  confval:: provisioning.<context>.access
     :name: provider-provisioning-access

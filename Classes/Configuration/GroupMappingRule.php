@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Sritterkh\OidcAuthentication\Configuration;
 
+use Sritterkh\IntegrationKit\Access\AccessCondition;
+use Sritterkh\IntegrationKit\Claims\ClaimSet;
+
 /**
  * Grants a group if a claim contains a value, e.g. "groups" contains "editors" → backend group 4.
  */
@@ -17,12 +20,12 @@ final class GroupMappingRule
     ) {}
 
     /**
-     * @param array<string, mixed> $claims
+     * The claim is a reference of {@see ClaimSet}, e.g. "groups" or "access_token:realm_access.roles".
+     *
+     * @param ClaimSet|array<string, mixed> $claims
      */
-    public function matches(array $claims): bool
+    public function matches(ClaimSet|array $claims): bool
     {
-        $values = $claims[$this->claim] ?? null;
-
-        return \is_array($values) ? \in_array($this->value, $values, true) : $values === $this->value;
+        return new AccessCondition($this->claim, $this->value)->matches($claims);
     }
 }

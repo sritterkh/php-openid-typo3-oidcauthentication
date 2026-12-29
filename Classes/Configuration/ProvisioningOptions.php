@@ -54,6 +54,16 @@ final class ProvisioningOptions
     }
 
     /**
+     * The claims referenced by both contexts and the username.
+     *
+     * @return list<string>
+     */
+    public function claimReferences(): array
+    {
+        return [...$this->frontend->claimReferences(), ...$this->backend->claimReferences(), $this->usernameClaim];
+    }
+
+    /**
      * @param array<string, mixed> $config
      *
      * @throws ConfigurationException
