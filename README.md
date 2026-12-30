@@ -80,6 +80,25 @@ Frontend and backend users are configured separately: access conditions (claims 
 creating or only linking users, groups, field and group mapping. In provider records these are called user mappings
 (at most one for frontend and one for backend users), and a provider is only offered where it has a mapping.
 
+## Protocol options
+
+Most options are fields of the provider record; YAML providers take the full array schema of
+`sritterkh/openid-connect`. The reference is in [Documentation/Configuration/Providers.rst](Documentation/Configuration/Providers.rst).
+
+| Feature | Provider record | YAML |
+|---|---|---|
+| Client authentication | *Client authentication* (*Automatic* negotiates) with client secret, client key or client certificate | `client.authentication.method`, `secret`, `key`, `key_passphrase` |
+| Mutual TLS (client certificate, certificate-bound tokens) | *Client certificate*; *Sender-constrained tokens*: Mutual TLS | `extensions.mtls`: `certificate`, `key`, `passphrase` |
+| Pushed authorization requests | *Pushed authorization requests (PAR)* | `settings.pushed_authorization_requests`; YAML only: `settings.require_pushed_authorization_requests` |
+| Signed request objects | *Signed request objects (JAR)*: signed, or signed by reference | `extensions.jar`: `key`, `key_passphrase`, `algorithm`, `by_reference` |
+| DPoP | *Sender-constrained tokens*: DPoP, required or when the provider supports it | `extensions.dpop`: `required` |
+| Issuer identification (RFC 9207) | automatic | YAML only: `settings.require_issuer_parameter: true` |
+| Security profiles | *Security profiles*: OAuth 2.1, FAPI 2.0, Legacy | `profiles: [oauth21]`, `fapi2-security`, `legacy` |
+| Encrypted ID tokens and UserInfo | – | YAML only: `openid_connect.id_token_decryption`: `key`, `key_passphrase`, `algorithms`, `content_algorithms` |
+| Authentication age and strength | *Maximum authentication age*; *Required authentication strength* of the backend mapping | `openid_connect.default_max_age`, `backend.required_acr: [phr]` |
+
+All features with their specifications and conformance tests: [features](https://sritterkh.github.io/php-openid/features/).
+
 ## Frontend login
 
 Add the site set **OIDC Authentication: OpenID Connect frontend login** (`oidcauthentication/frontend`) to a site. Its endpoints live below
