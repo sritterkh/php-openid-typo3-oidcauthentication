@@ -4,6 +4,11 @@ All notable changes to `sritterkh/typo3-oidcauthentication` are documented in th
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-30
+
+Released because `sritterkh/oauth-client` 1.3.0 and `sritterkh/integration-kit` 1.3.0 are required; no changes of
+its own.
+
 ## [1.2.0] - 2026-12-29
 
 Released because `sritterkh/integration-kit` 1.2.0 is required; no changes of its own.
