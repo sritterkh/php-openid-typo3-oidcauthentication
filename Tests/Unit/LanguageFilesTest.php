@@ -56,7 +56,7 @@ final class LanguageFilesTest extends TestCase
 
         $previous = libxml_use_internal_errors(true);
         $xml = simplexml_load_string($content);
-        $errors = array_map(static fn(LibXMLError $error): string => trim($error->message) . ' (line ' . $error->line . ')', libxml_get_errors());
+        $errors = \array_map(static fn(LibXMLError $error): string => trim($error->message) . ' (line ' . $error->line . ')', libxml_get_errors());
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
         self::assertInstanceOf(SimpleXMLElement::class, $xml, $file . ' is not well-formed: ' . implode('; ', $errors));

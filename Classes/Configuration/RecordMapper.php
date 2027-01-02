@@ -24,7 +24,7 @@ final class RecordMapper
     {
         $string = static fn(string $field): string => trim(\is_scalar($row[$field] ?? null) ? (string) $row[$field] : '');
         $int = static fn(string $field): int => (int) $string($field);
-        $list = static fn(string $field): array => array_values(array_filter(array_map('trim', self::split('/[\s,]+/', $string($field))), static fn(string $value): bool => $value !== ''));
+        $list = static fn(string $field): array => array_values(array_filter(\array_map('trim', self::split('/[\s,]+/', $string($field))), static fn(string $value): bool => $value !== ''));
 
         $authentication = ['method' => $string('authentication_method') !== '' ? $string('authentication_method') : 'auto'];
         if ($string('client_secret') !== '') {
@@ -126,7 +126,7 @@ final class RecordMapper
     private static function mapping(array $mapping, LoginContext $context): array
     {
         $string = static fn(string $field): string => trim(\is_scalar($mapping[$field] ?? null) ? (string) $mapping[$field] : '');
-        $groups = array_map('intval', self::words($string($context === LoginContext::Frontend ? 'fe_groups' : 'be_groups')));
+        $groups = \array_map('intval', self::words($string($context === LoginContext::Frontend ? 'fe_groups' : 'be_groups')));
 
         $block = [
             'mode' => $string('provisioning_mode') !== '' ? $string('provisioning_mode') : 'create_and_link',
@@ -154,7 +154,7 @@ final class RecordMapper
      */
     private static function accessRules(string $text): array
     {
-        return array_map(static fn(array $pair): array => ['claim' => $pair[0], 'value' => $pair[1]], LineFormat::pairs($text));
+        return \array_map(static fn(array $pair): array => ['claim' => $pair[0], 'value' => $pair[1]], LineFormat::pairs($text));
     }
 
     /**
@@ -179,7 +179,7 @@ final class RecordMapper
      */
     private static function words(string $value): array
     {
-        return array_values(array_filter(array_map('trim', self::split('/[\s,]+/', $value)), static fn(string $word): bool => $word !== ''));
+        return array_values(array_filter(\array_map('trim', self::split('/[\s,]+/', $value)), static fn(string $word): bool => $word !== ''));
     }
 
     /**

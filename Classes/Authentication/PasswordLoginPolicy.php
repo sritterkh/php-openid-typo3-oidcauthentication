@@ -92,6 +92,6 @@ final class PasswordLoginPolicy
      */
     private static function ids(string $list): array
     {
-        return array_values(array_filter(array_map('intval', explode(',', $list)), static fn(int $id): bool => $id > 0));
+        return array_values(array_filter(\array_map('intval', explode(',', $list)), static fn(int $id): bool => $id > 0));
     }
 }

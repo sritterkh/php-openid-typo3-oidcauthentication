@@ -50,6 +50,6 @@ final class ContextProvisioning
      */
     public function claimReferences(): array
     {
-        return [...$this->access->references(), ...array_values($this->claimMapping), ...array_map(static fn(GroupMappingRule $rule): string => $rule->claim, $this->groupMapping)];
+        return [...$this->access->references(), ...array_values($this->claimMapping), ...\array_map(static fn(GroupMappingRule $rule): string => $rule->claim, $this->groupMapping)];
     }
 }

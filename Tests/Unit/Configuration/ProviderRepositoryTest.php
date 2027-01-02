@@ -64,7 +64,7 @@ final class ProviderRepositoryTest extends TestCase
             new NullLogger(),
         );
 
-        $identifiers = static fn(array $providers): array => array_map(static fn(mixed $p): string => $p instanceof ProviderDefinition ? $p->identifier : '', $providers);
+        $identifiers = static fn(array $providers): array => \array_map(static fn(mixed $p): string => $p instanceof ProviderDefinition ? $p->identifier : '', $providers);
         self::assertSame(['fe', 'both'], $identifiers($repository->forContext(LoginContext::Frontend)));
         self::assertSame(['be', 'both'], $identifiers($repository->forContext(LoginContext::Backend)));
         self::assertSame(['both'], $identifiers($repository->forContext(LoginContext::Frontend, ['both', 'be'])));

@@ -96,7 +96,7 @@ final class ProvisioningOptions
             ?? throw ConfigurationException::invalid(\sprintf('"%s.mode" must be one of: link, create, create_and_link.', $key));
 
         $claimMapping = $block['claim_mapping'] ?? $config['claim_mapping'] ?? null;
-        if ($claimMapping !== null && (!\is_array($claimMapping) || array_filter($claimMapping, is_string(...)) !== $claimMapping)) {
+        if ($claimMapping !== null && (!\is_array($claimMapping) || array_filter($claimMapping, \is_string(...)) !== $claimMapping)) {
             throw ConfigurationException::invalid(\sprintf('"%s.claim_mapping" must map user fields to claim names.', $key));
         }
 
@@ -179,6 +179,6 @@ final class ProvisioningOptions
             throw ConfigurationException::invalid(\sprintf('"%s" must be a list of group IDs.', $key));
         }
 
-        return array_values(array_map(static fn(mixed $value): int => self::positiveInt($value, $key), $values));
+        return array_values(\array_map(static fn(mixed $value): int => self::positiveInt($value, $key), $values));
     }
 }

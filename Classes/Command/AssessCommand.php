@@ -51,7 +51,7 @@ final class AssessCommand extends Command
         }
 
         $requested = $input->getArgument('provider');
-        $requested = \is_array($requested) ? array_values(array_filter($requested, is_string(...))) : [];
+        $requested = \is_array($requested) ? array_values(array_filter($requested, \is_string(...))) : [];
         $failed = false;
         foreach ($this->providers->errors() as $identifier => $error) {
             if ($requested === [] || \in_array($identifier, $requested, true)) {

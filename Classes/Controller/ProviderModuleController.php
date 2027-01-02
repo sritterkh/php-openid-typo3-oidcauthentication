@@ -54,7 +54,7 @@ final class ProviderModuleController
             $providers[] = [
                 'definition' => $provider,
                 'icon' => 'oidcauthentication-provider-' . $provider->type->value,
-                'contexts' => array_map(static fn(LoginContext $context): string => $context->value, $provider->contexts),
+                'contexts' => \array_map(static fn(LoginContext $context): string => $context->value, $provider->contexts),
                 'showUrl' => (string) $this->uriBuilder->buildUriFromRoute('oidcauthentication_providers.show', ['provider' => $provider->identifier]),
                 'editUrl' => $provider->recordUid !== null ? $this->editUrl($request, $provider->recordUid) : null,
             ];
@@ -118,11 +118,11 @@ final class ProviderModuleController
             'provider' => $provider,
             'icon' => 'oidcauthentication-provider-' . $provider->type->value,
             'readOnly' => $provider->isReadOnly(),
-            'contexts' => array_map(static fn(LoginContext $context): string => $context->value, $provider->contexts),
+            'contexts' => \array_map(static fn(LoginContext $context): string => $context->value, $provider->contexts),
             'redirectUris' => $redirectUris,
             'assessment' => $assessment,
             'negotiated' => isset($assessment['negotiated']) ? $assessment['negotiated']->describe() : null,
-            'findings' => $report !== null ? array_map(self::finding(...), $report->findings) : [],
+            'findings' => $report !== null ? \array_map(self::finding(...), $report->findings) : [],
             'grade' => $report?->grade(),
             'score' => $report?->score,
             'gradeSeverity' => $report !== null ? self::severity($report->rating->value) : null,

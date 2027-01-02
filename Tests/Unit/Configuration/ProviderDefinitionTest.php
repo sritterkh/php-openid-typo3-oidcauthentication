@@ -147,7 +147,7 @@ final class ProviderDefinitionTest extends TestCase
         self::assertSame(ProvisioningMode::Link, $backend->mode, 'per-context values replace the shared ones');
         self::assertSame(['email' => 'email'], $frontend->claimMapping);
         self::assertSame(['realName' => 'name'], $backend->claimMapping);
-        self::assertSame([4], array_map(static fn($rule): int => $rule->group, $backend->groupMapping), 'a per-context group mapping replaces the shared rules');
+        self::assertSame([4], \array_map(static fn($rule): int => $rule->group, $backend->groupMapping), 'a per-context group mapping replaces the shared rules');
         self::assertSame([], $frontend->groupMapping);
 
         self::assertTrue($frontend->access->allows(['groups' => ['members', 'x']]));

@@ -23,7 +23,7 @@ final class PresetsAndSecretsTest extends TestCase
     {
         $presets = new ProviderPresets();
 
-        self::assertEqualsCanonicalizing(array_column(ProviderType::cases(), 'value'), array_map(static fn(ProviderPreset $preset): string => $preset->type->value, $presets->all()));
+        self::assertEqualsCanonicalizing(array_column(ProviderType::cases(), 'value'), \array_map(static fn(ProviderPreset $preset): string => $preset->type->value, $presets->all()));
         self::assertSame([ProviderType::Keycloak, ProviderType::EntraId], [$presets->all()[0]->type, $presets->all()[1]->type]);
         self::assertSame(ProviderType::BareId, $presets->all()[\count($presets->all()) - 1]->type);
         self::assertSame('oidcauthentication-provider-google', $presets->get('google')?->icon());

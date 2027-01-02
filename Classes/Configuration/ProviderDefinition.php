@@ -67,7 +67,7 @@ final class ProviderDefinition
 
         $backend = \is_array($config['backend'] ?? null) ? $config['backend'] : [];
         $requiredAcr = $backend['required_acr'] ?? [];
-        if (!\is_array($requiredAcr) || array_filter($requiredAcr, is_string(...)) !== $requiredAcr) {
+        if (!\is_array($requiredAcr) || array_filter($requiredAcr, \is_string(...)) !== $requiredAcr) {
             throw ConfigurationException::invalid(\sprintf('"backend.required_acr" of the provider "%s" must be a list of strings.', $identifier));
         }
 

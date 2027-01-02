@@ -136,7 +136,7 @@ final class UserProvisioner
     {
         $changes = $this->mappedFields($table, $options, $claims);
 
-        $currentGroups = array_values(array_filter(array_map('intval', explode(',', \is_scalar($user['usergroup'] ?? null) ? (string) $user['usergroup'] : '')), static fn(int $group): bool => $group > 0));
+        $currentGroups = array_values(array_filter(\array_map('intval', explode(',', \is_scalar($user['usergroup'] ?? null) ? (string) $user['usergroup'] : '')), static fn(int $group): bool => $group > 0));
         $groups = self::applyGroupMapping($currentGroups, $options, $claims);
         if ($groups !== $currentGroups) {
             $changes['usergroup'] = implode(',', $groups);
@@ -162,7 +162,7 @@ final class UserProvisioner
     private function mappedFields(string $table, ContextProvisioning $options, ClaimSet $claims): array
     {
         $columns = array_keys($this->connectionPool->getConnectionForTable($table)->createSchemaManager()->listTableColumns($table));
-        $columns = array_map('strtolower', $columns);
+        $columns = \array_map('strtolower', $columns);
 
         $fields = [];
         foreach ($options->claimMapping as $field => $claim) {
@@ -190,9 +190,9 @@ final class UserProvisioner
     private static function applyGroupMapping(array $groups, ContextProvisioning $options, ClaimSet $claims): array
     {
         $rules = $options->groupMapping;
-        $granted = array_map(static fn(GroupMappingRule $rule): int => $rule->group, array_filter($rules, static fn(GroupMappingRule $rule): bool => $rule->matches($claims)));
+        $granted = \array_map(static fn(GroupMappingRule $rule): int => $rule->group, array_filter($rules, static fn(GroupMappingRule $rule): bool => $rule->matches($claims)));
         if ($options->synchronizeGroups) {
-            $managed = array_map(static fn(GroupMappingRule $rule): int => $rule->group, $rules);
+            $managed = \array_map(static fn(GroupMappingRule $rule): int => $rule->group, $rules);
             $groups = array_diff($groups, $managed);
         }
 
